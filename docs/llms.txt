@@ -1,0 +1,32 @@
+# jean-ci
+
+> Automated pull request reviews, Model Context Protocol (MCP 2026-07-28) server with automatic OAuth 2.1, approval-aware Hermes tool execution, Public REST API, and GHCR-to-Coolify deployments for GitHub repositories and coding agents.
+
+All HTML documentation pages on this site have a clean Markdown twin at the same path with `.md` instead of `.html`. For single-fetch ingestion of the entire documentation set, read [`llms-full.txt`](https://telegraphic-dev.github.io/jean-ci/llms-full.txt).
+
+## Core Documentation
+
+- [Overview](https://telegraphic-dev.github.io/jean-ci/index.md): Architecture, core capabilities, Docker Compose install, and Antigravity/MCP quick setup.
+- [Quickstart](https://telegraphic-dev.github.io/jean-ci/quickstart.md): Start jean-ci with Docker Compose or Node.js, verify `/api/health`, understand built-in vs. additive checks, add `.jean-ci/pr-checks/security.md`, and trigger `/review`.
+- [GitHub App Checklist](https://telegraphic-dev.github.io/jean-ci/github-app-checklist.md): Required repository permissions, webhook event subscriptions, env vars, and `gh api /app` verification.
+- [Prompt Handbook](https://telegraphic-dev.github.io/jean-ci/prompt-handbook.md): Required custom check schema (`# Title`, `## Purpose`, `## Review Instructions`, `## Verdict Criteria`), starter library, Playwright E2E checks, and copy-paste prompts for coding agents.
+- [Tool Approvals](https://telegraphic-dev.github.io/jean-ci/tool-approvals.md): Approval-aware Hermes PR reviews, human-only `/checks/<id>` security boundary, 30-minute wait window, and Restart review workflow.
+
+## Agents, MCP & API
+
+- [MCP Server & Agents](https://telegraphic-dev.github.io/jean-ci/mcp-and-agents.md): Streamable HTTP `/mcp` (MCP 2026-07-28), automatic OAuth 2.1 (PKCE, DCR, CIMD), static Bearer tokens, MCP Apps/Tasks/Skills/Events/Server Cards/Elicitation, complete tools & resources reference, and Google Antigravity plugin (`agy plugin install https://github.com/telegraphic-dev/jean-ci`).
+- [Public REST API & Deployments](https://telegraphic-dev.github.io/jean-ci/api-and-deployments.md): `/api/public/v1/*` endpoints, OpenAPI spec (`/api/public/openapi.json`), `POST /api/public/v1/local-review`, Coolify auto-deploy (`.jean-ci/deployments.yml`), post-deployment smoke tests, and Paperclip PR sync.
+- [Gateway Security](https://telegraphic-dev.github.io/jean-ci/gateway-security.md): Private proxy layout, dedicated gateway tokens, `PAIRING_REQUIRED` device pairing recovery (`openclaw devices`), and safe token rotation.
+- [Troubleshooting](https://telegraphic-dev.github.io/jean-ci/troubleshooting.md): Symptom-to-cause-to-fix table for PR checks, malformed prompts, gateway auth, `/review` triggers, approvals, MCP OAuth, and Coolify deploys.
+
+## Deep Technical References & Starter Prompts
+
+- [Full Documentation Bundle (llms-full.txt)](https://telegraphic-dev.github.io/jean-ci/llms-full.txt): Complete concatenated Markdown documentation for single-request context loading.
+- [Search Index (JSON)](https://telegraphic-dev.github.io/jean-ci/search-index.json): Structured JSON index of all pages, headings, anchors, and summaries.
+- [MCP Server Reference (mcp-server.md)](https://telegraphic-dev.github.io/jean-ci/mcp-server.md): Repository reference for MCP 2026-07-28 endpoints, OAuth 2.1, extensions, and Antigravity plugin.
+- [Tool Approvals Deep Specification (review-tool-approvals.md)](https://telegraphic-dev.github.io/jean-ci/review-tool-approvals.md): Private browser API contract, portable catalog resource projection, durability, and native verification suites.
+- [Starter Prompt: Security](https://telegraphic-dev.github.io/jean-ci/prompt-library/security.md): Ready-to-copy `.jean-ci/pr-checks/security.md`.
+- [Starter Prompt: Migration Safety](https://telegraphic-dev.github.io/jean-ci/prompt-library/migration-safety.md): Ready-to-copy `.jean-ci/pr-checks/migration-safety.md`.
+- [Starter Prompt: Tests & Docs](https://telegraphic-dev.github.io/jean-ci/prompt-library/tests-and-docs.md): Ready-to-copy `.jean-ci/pr-checks/tests-and-docs.md`.
+- [Release Engineering](https://telegraphic-dev.github.io/jean-ci/release-engineering.md): Container release channels (`ghcr.io/telegraphic-dev/jean-ci`), SBOM, provenance, and cosign signatures.
+- [Coolify 4.4 Migration Gate](https://telegraphic-dev.github.io/jean-ci/coolify-4.4-migration-gate.md): Deployment API compatibility checks for Coolify 4.4.

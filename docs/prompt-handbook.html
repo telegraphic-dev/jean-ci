@@ -3,107 +3,347 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>jean-ci prompt handbook</title>
+  <title>Prompt Handbook — jean-ci docs</title>
+  <meta name="description" content="Write deterministic custom .jean-ci/pr-checks/*.md prompts with required schema, starter prompt library, E2E Playwright checks, and copy-paste prompts for coding agents." />
+  <link rel="canonical" href="https://telegraphic-dev.github.io/jean-ci/prompt-handbook.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="alternate" type="text/markdown" href="./prompt-handbook.md" title="Markdown version of Prompt Handbook" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="LLMs documentation index" />
+  <link rel="alternate" type="text/plain" href="./llms-full.txt" title="Full jean-ci documentation for LLMs" />
+  <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Prompt Handbook — jean-ci docs" />
+  <meta property="og:description" content="Prompt schema, starter templates, Playwright E2E checks, and agent authoring prompts for jean-ci." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="./assets/style.css" />
+  <script>(function(){try{var t=localStorage.getItem('jean-ci-docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <script defer src="./assets/docs.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Prompt Handbook — jean-ci",
+    "description": "Write deterministic custom PR checks in .jean-ci/pr-checks/*.md with clear PASS and FAIL criteria.",
+    "url": "https://telegraphic-dev.github.io/jean-ci/prompt-handbook.html"
+  }
+  </script>
 </head>
 <body>
-  <main class="page-shell">
-    <div class="topbar">
-      <a class="toplink" href="./index.html">← Docs home</a>
-      <div class="subnav">
-        <a class="navlink" href="./quickstart.html">Quickstart</a>
-        <a class="navlink" href="./troubleshooting.html">Troubleshooting</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="docs-sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a class="brand-link" href="./index.html">
+          <img class="brand-logo" src="./assets/logo.svg" alt="" width="26" height="26" />
+          <span>jean-ci</span>
+        </a>
+        <span class="version-tag">v0.13.0</span>
+        <nav class="header-nav" aria-label="Primary">
+          <a href="./quickstart.html">Docs</a>
+          <a href="./prompt-handbook.html" aria-current="page">Prompt Handbook</a>
+          <a href="./mcp-and-agents.html">MCP &amp; Agents</a>
+          <a href="./api-and-deployments.html">API &amp; Deploys</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="search-trigger" type="button" data-search-open aria-label="Search documentation">
+          <span class="search-trigger-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="search-trigger-text">Search docs…</span>
+          </span>
+          <kbd class="kbd-hint">⌘K</kbd>
+        </button>
+        <a class="agent-pill-link" href="./llms.txt">llms.txt</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/telegraphic-dev/jean-ci" target="_blank" rel="noopener noreferrer" aria-label="jean-ci on GitHub" title="GitHub repository">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
       </div>
     </div>
+  </header>
 
-    <section class="hero">
-      <div class="kicker">Prompt handbook</div>
-      <h1>Write custom checks that stay sharp instead of going vague.</h1>
-      <p>Good jean-ci prompts are narrow, deterministic, and explicit about PASS versus FAIL. The built-in Code Review already covers general review; custom prompts should add a focused rule, not re-describe “review the whole PR”.</p>
-      <div class="anchor-list">
-        <a href="#schema">Schema</a>
-        <a href="#principles">Principles</a>
-        <a href="#openclaw">OpenClaw prompts</a>
-        <a href="#examples">Examples</a>
-      </div>
-    </section>
-
-    <section id="schema" class="section step">
-      <h2>Required schema for custom checks</h2>
-      <p>Every file in <code>.jean-ci/pr-checks/</code> should follow this shape.</p>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Minimal valid jean-ci prompt</div>
-          <button class="copy-button" data-copy-target="prompt-schema">Copy</button>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+  <div class="docs-shell">
+    <nav id="docs-sidebar" class="docs-sidebar" aria-label="Documentation">
+      <div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Getting Started</p>
+          <ul class="sidebar-list">
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./quickstart.html">Quickstart</a></li>
+            <li><a href="./github-app-checklist.html">GitHub App Checklist</a></li>
+          </ul>
         </div>
-        <pre><code id="prompt-schema"># Prompt Title
+        <div class="sidebar-group">
+          <p class="sidebar-heading">PR Reviews</p>
+          <ul class="sidebar-list">
+            <li><a href="./prompt-handbook.html" aria-current="page">Prompt Handbook</a></li>
+            <li><a href="./tool-approvals.html">Tool Approvals</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Agents &amp; Integrations</p>
+          <ul class="sidebar-list">
+            <li><a href="./mcp-and-agents.html">MCP Server &amp; Agents</a></li>
+            <li><a href="./api-and-deployments.html">Public API &amp; Deployments</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Operations</p>
+          <ul class="sidebar-list">
+            <li><a href="./gateway-security.html">Gateway Security</a></li>
+            <li><a href="./troubleshooting.html">Troubleshooting</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="sidebar-agent-box">
+        <p class="sidebar-agent-title">For AI Agents</p>
+        <div class="sidebar-agent-links">
+          <a href="./llms.txt">llms.txt <span>→</span></a>
+          <a href="./llms-full.txt">llms-full.txt <span>→</span></a>
+          <a href="./prompt-handbook.md">prompt-handbook.md <span>→</span></a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main-content" class="docs-main">
+      <article class="docs-article">
+        <div class="page-meta-bar">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="./index.html">Docs</a>
+            <span class="sep">/</span>
+            <span>PR Reviews</span>
+            <span class="sep">/</span>
+            <span class="current">Prompt Handbook</span>
+          </nav>
+          <div class="agent-actions">
+            <button class="action-chip" type="button" data-copy-md="./prompt-handbook.md">
+              <span class="action-label">Copy Markdown</span>
+            </button>
+            <a class="action-chip" href="./prompt-handbook.md">View .md</a>
+          </div>
+        </div>
+
+        <h1>Prompt Handbook</h1>
+        <p class="page-lead">Write custom <code>.jean-ci/pr-checks/*.md</code> rules that stay narrow, deterministic, and easy to trust. The built-in Code Review already covers general review — custom prompts should guard one specific risk.</p>
+
+        <h2 id="schema">Required schema for custom checks</h2>
+        <p>Every file in <code>.jean-ci/pr-checks/*.md</code> must include a title, <code>## Purpose</code>, <code>## Review Instructions</code>, and <code>## Verdict Criteria</code> with explicit <strong>PASS</strong> and <strong>FAIL</strong> rules:</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Minimal valid jean-ci prompt</span>
+              <span class="code-lang">markdown</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="prompt-schema">Copy</button>
+          </div>
+          <pre><code id="prompt-schema"># Prompt Title
 
 ## Purpose
 One short paragraph explaining what this check protects.
 
 ## Review Instructions
 Concrete things to inspect in the PR diff.
-Tell the reviewer what counts as a blocking issue.
+Tell the reviewer what counts as a merge-blocking issue and to reference changed file paths.
 
 ## Verdict Criteria
 - **FAIL** when ...
 - **PASS** when ...</code></pre>
-      </div>
-      <div class="callout info">
-        <h3>Why this shape exists</h3>
-        <p>Structured prompts are easier to validate, easier to read in-repo, and easier to keep deterministic across many PRs.</p>
-      </div>
-    </section>
-
-    <section id="principles" class="section">
-      <h2 class="section-title">Prompt principles that hold up in production</h2>
-      <div class="grid">
-        <article class="card">
-          <h2>One concern per prompt</h2>
-          <p>Prefer <em>security</em>, <em>migration safety</em>, or <em>docs coverage</em>. Do not create a custom prompt that just says “review everything”. The built-in review already does that job.</p>
-        </article>
-        <article class="card">
-          <h2>Fail only for merge blockers</h2>
-          <p>If a prompt fails for style nits or optional cleanup, it will train your team to ignore it.</p>
-        </article>
-        <article class="card">
-          <h2>Reference changed code paths</h2>
-          <p>Tell the reviewer to anchor findings to what changed. Generic advice without changed-file grounding is less useful in PR checks.</p>
-        </article>
-        <article class="card">
-          <h2>State PASS and FAIL explicitly</h2>
-          <p>Ambiguous verdict criteria create noisy or unstable output. Say exactly what should fail the PR.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="openclaw" class="section step">
-      <h2>OpenClaw-specific copy-paste prompts</h2>
-      <p>These are for asking an OpenClaw agent to generate prompt files in another repo. They are intentionally explicit about the built-in review remaining in place.</p>
-
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Ask OpenClaw to add a migration-safety check</div>
-          <button class="copy-button" data-copy-target="opencaw-migration-prompt">Copy</button>
         </div>
-        <pre><code id="opencaw-migration-prompt">Add a jean-ci custom PR review check to this repository.
+
+        <div class="callout info">
+          <div class="callout-title">Fail-fast validation</div>
+          <p><code>jean-ci</code> validates custom repo prompts structurally before invoking the LLM. Malformed files fail fast with an actionable error instead of producing noisy verdicts, while the built-in <code>Code Review</code> continues running normally.</p>
+        </div>
+
+        <h2 id="principles">Principles that hold up in production</h2>
+        <div class="card-grid two-col">
+          <div class="doc-card">
+            <h3>One concern per prompt</h3>
+            <p>Scope each file to one area such as <em>security</em>, <em>migration safety</em>, <em>API OpenAPI parity</em>, or <em>tests &amp; docs</em>. Never write a custom check that repeats "review everything".</p>
+          </div>
+          <div class="doc-card">
+            <h3>Fail only for merge blockers</h3>
+            <p>If a check fails for formatting preferences or optional cleanups, engineers will learn to ignore it.</p>
+          </div>
+          <div class="doc-card">
+            <h3>Reference changed code paths</h3>
+            <p>Anchor findings to files and lines in the PR diff. Generic advice without diff grounding creates noise.</p>
+          </div>
+          <div class="doc-card">
+            <h3>State PASS and FAIL explicitly</h3>
+            <p>Binary verdict rules keep check outcomes crisp and consistent across hundreds of PRs.</p>
+          </div>
+        </div>
+
+        <h2 id="starter-library">Starter prompt library</h2>
+        <p>Copy any starter prompt below directly into <code>.jean-ci/pr-checks/</code> (raw files are also published under <a href="./prompt-library/security.md"><code>prompt-library/security.md</code></a>, <a href="./prompt-library/migration-safety.md"><code>prompt-library/migration-safety.md</code></a>, and <a href="./prompt-library/tests-and-docs.md"><code>prompt-library/tests-and-docs.md</code></a>).</p>
+
+        <div class="tabs-container" data-tabs>
+          <div class="tabs-list" role="tablist" aria-label="Starter prompts">
+            <button class="tab-button" role="tab" aria-selected="true" id="tab-lib-sec" aria-controls="panel-lib-sec" type="button">security.md</button>
+            <button class="tab-button" role="tab" aria-selected="false" id="tab-lib-mig" aria-controls="panel-lib-mig" type="button">migration-safety.md</button>
+            <button class="tab-button" role="tab" aria-selected="false" id="tab-lib-td" aria-controls="panel-lib-td" type="button">tests-and-docs.md</button>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-lib-sec" aria-labelledby="tab-lib-sec">
+            <div class="tab-panel-label">.jean-ci/pr-checks/security.md</div>
+            <div class="code-card">
+              <div class="code-toolbar">
+                <div class="code-meta">
+                  <span class="code-title">.jean-ci/pr-checks/security.md</span>
+                  <span class="code-lang">markdown</span>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="lib-security">Copy</button>
+              </div>
+              <pre><code id="lib-security"># Security Review
+
+## Purpose
+Catch merge-blocking security regressions in the PR diff.
+
+## Review Instructions
+Check the changed code for:
+- exposed secrets or credentials
+- missing authz/authn checks
+- unsafe input handling
+- XSS, SSRF, SQL injection, command injection, path traversal
+- unsafe deserialization or insecure redirects
+
+Call out only blocking issues. Reference the relevant code path or file when possible.
+
+## Verdict Criteria
+- **FAIL** if the diff introduces a real security vulnerability or exposes a secret.
+- **PASS** if no blocking security issues are present in the diff.</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-lib-mig" aria-labelledby="tab-lib-mig">
+            <div class="tab-panel-label">.jean-ci/pr-checks/migration-safety.md</div>
+            <div class="code-card">
+              <div class="code-toolbar">
+                <div class="code-meta">
+                  <span class="code-title">.jean-ci/pr-checks/migration-safety.md</span>
+                  <span class="code-lang">markdown</span>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="lib-migration">Copy</button>
+              </div>
+              <pre><code id="lib-migration"># Migration Safety
+
+## Purpose
+Catch rollout risks for changes that alter persistent data, contracts, or deploy sequencing.
+
+## Review Instructions
+Review the diff for:
+- schema or data model changes
+- renamed/removed config keys or environment variables
+- API contract changes that need compatibility planning
+- deploy ordering problems or missing backfill/migration steps
+
+Fail only when the change is unsafe to merge without an explicit migration path.
+
+## Verdict Criteria
+- **FAIL** if the PR introduces a breaking migration or rollout hazard without a safe plan.
+- **PASS** if no migration risk exists, or the migration path is explicit and safe.</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-lib-td" aria-labelledby="tab-lib-td">
+            <div class="tab-panel-label">.jean-ci/pr-checks/tests-and-docs.md</div>
+            <div class="code-card">
+              <div class="code-toolbar">
+                <div class="code-meta">
+                  <span class="code-title">.jean-ci/pr-checks/tests-and-docs.md</span>
+                  <span class="code-lang">markdown</span>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="lib-tests-docs">Copy</button>
+              </div>
+              <pre><code id="lib-tests-docs"># Tests and Docs Coverage
+
+## Purpose
+Ensure behavior-changing PRs ship with enough validation and user-facing documentation.
+
+## Review Instructions
+Review the diff for feature or behavior changes and check whether the PR includes:
+- test coverage for the changed behavior, or a clear reason why tests are not applicable
+- documentation or README updates when setup, usage, or operator workflows changed
+- migration notes when rollout steps are required
+
+Do not fail for tiny refactors that do not change behavior.
+
+## Verdict Criteria
+- **FAIL** if the PR changes user-visible or operator-visible behavior without required tests or docs.
+- **PASS** if tests/docs are sufficient for the scope of the change.</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="e2e-checks">Browser-based E2E checks</h2>
+        <p>Set <code>OPENCLAW_USE_RESPONSES=true</code> (with <code>gateway.http.endpoints.responses.enabled: true</code> on the OpenClaw gateway) to switch from <code>/v1/chat/completions</code> to <code>/v1/responses</code> for tool-enabled Playwright checks:</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">.jean-ci/pr-checks/e2e-dashboard.md</span>
+              <span class="code-lang">markdown</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="e2e-example">Copy</button>
+          </div>
+          <pre><code id="e2e-example"># E2E Dashboard Check
+
+## Purpose
+Verify the deployed dashboard loads cleanly in headless Chromium.
+
+## Review Instructions
+Use the `exec` tool to run Playwright CLI:
+`npx playwright screenshot --browser chromium 'https://your-app.com' /tmp/screenshot.png`
+Verify the command exits with code 0 and key content renders.
+
+## Verdict Criteria
+- **FAIL** if Playwright fails or the expected UI does not render.
+- **PASS** if the screenshot succeeds and expected content is present.</code></pre>
+        </div>
+
+        <h2 id="agent-prompts">Copy-paste prompts for coding agents</h2>
+        <p>Give these prompts to OpenClaw, Antigravity (<code>/author-pr-check</code>), Claude Code, or Cursor to author new repo checks safely:</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Ask an agent to add migration-safety.md</span>
+              <span class="code-lang">text</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="openclaw-migration-prompt">Copy</button>
+          </div>
+          <pre><code id="openclaw-migration-prompt">Add a jean-ci custom PR review check to this repository.
 
 Requirements:
 - Do not change or disable the built-in default `jean-ci / Code Review`.
 - Add a new additive file at `.jean-ci/pr-checks/migration-safety.md`.
-- Use the standard jean-ci prompt structure with `## Purpose`, `## Review Instructions`, and `## Verdict Criteria`.
+- Use the standard jean-ci prompt structure with `# Title`, `## Purpose`, `## Review Instructions`, and `## Verdict Criteria`.
 - Scope the prompt to schema, data migration, rollout sequencing, backfill safety, and rollback safety.
 - Fail only for merge-blocking migration risks.
 - Commit the change and include a short PR note that custom checks are additive to the default review.</code></pre>
-      </div>
-
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Ask OpenClaw to add tests-and-docs coverage</div>
-          <button class="copy-button" data-copy-target="openclaw-tests-docs-prompt">Copy</button>
         </div>
-        <pre><code id="openclaw-tests-docs-prompt">Add an additive jean-ci PR check at `.jean-ci/pr-checks/tests-and-docs.md`.
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Ask an agent to add tests-and-docs.md</span>
+              <span class="code-lang">text</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="openclaw-tests-docs-prompt">Copy</button>
+          </div>
+          <pre><code id="openclaw-tests-docs-prompt">Add an additive jean-ci PR check at `.jean-ci/pr-checks/tests-and-docs.md`.
 
 Rules:
 - Keep the built-in `jean-ci / Code Review` as the always-on default review.
@@ -111,33 +351,51 @@ Rules:
 - Do not fail for tiny internal refactors that do not need tests or docs updates.
 - Use the jean-ci structured prompt format.
 - Commit on a fresh branch and open a PR.</code></pre>
-      </div>
-    </section>
-
-    <section id="examples" class="section step">
-      <h2>Example custom prompt: migration safety</h2>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Example <code>migration-safety.md</code></div>
-          <button class="copy-button" data-copy-target="migration-example">Copy</button>
         </div>
-        <pre><code id="migration-example"># Migration Safety Review
 
-## Purpose
-Catch merge-blocking rollout and migration risks before a schema or data change lands.
+        <div class="callout success">
+          <div class="callout-title">Test prompts before pushing</div>
+          <p>Validate prompt structure with the <code>list_pr_check_definitions</code> MCP tool and test against uncommitted changes with <code>run_local_review</code> or <code>POST /api/public/v1/local-review</code>. See <a href="./mcp-and-agents.html">MCP Server &amp; Agents</a>.</p>
+        </div>
 
-## Review Instructions
-Review the PR diff for incompatible schema changes, destructive migrations without a safe rollout path, missing backfill sequencing, irreversible data transformations, and rollback traps.
-Reference the changed files when you find a blocking issue.
-Only fail for real rollout or migration risks.
+        <nav class="page-nav" aria-label="Pagination">
+          <a class="page-nav-link prev" href="./github-app-checklist.html">
+            <span class="page-nav-dir">← Previous</span>
+            <span class="page-nav-label">GitHub App Checklist</span>
+          </a>
+          <a class="page-nav-link next" href="./tool-approvals.html">
+            <span class="page-nav-dir">Next →</span>
+            <span class="page-nav-label">Tool Approvals</span>
+          </a>
+        </nav>
 
-## Verdict Criteria
-- **FAIL** when the diff introduces a schema or data migration change that can break production rollout, corrupt data, or block safe rollback.
-- **PASS** when the migration path is operationally safe and no merge-blocking migration risks are present in the diff.</code></pre>
+        <footer class="page-footer">
+          <span>Custom prompts work best when narrow, grounded in diff paths, and strict about merge blockers.</span>
+          <div class="footer-links">
+            <a href="./prompt-handbook.md">View Markdown</a>
+            <a href="./llms.txt">llms.txt</a>
+            <a href="https://github.com/telegraphic-dev/jean-ci/blob/main/docs/prompt-handbook.html" target="_blank" rel="noopener noreferrer">Edit on GitHub</a>
+          </div>
+        </footer>
+      </article>
+    </main>
+
+    <aside class="docs-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul class="toc-list">
+        <li><a href="#schema">Required schema</a></li>
+        <li><a href="#principles">Production principles</a></li>
+        <li><a href="#starter-library">Starter prompt library</a></li>
+        <li><a href="#e2e-checks">Browser E2E checks</a></li>
+        <li><a href="#agent-prompts">Agent authoring prompts</a></li>
+      </ul>
+      <div class="toc-agent-block">
+        <p class="toc-title">Agent actions</p>
+        <button type="button" data-copy-md="./prompt-handbook.md"><span class="action-label">Copy page as Markdown</span></button>
+        <a href="./prompt-handbook.md">Open raw .md</a>
+        <a href="./llms-full.txt">Open full llms-full.txt</a>
       </div>
-    </section>
-
-    <footer class="page-footer">Custom prompts should be boring in the best way: narrow scope, clear fail conditions, easy to trust.</footer>
-  </main>
+    </aside>
+  </div>
 </body>
 </html>

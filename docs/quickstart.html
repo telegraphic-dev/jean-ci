@@ -3,78 +3,226 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>jean-ci quickstart</title>
+  <title>Quickstart — jean-ci docs</title>
+  <meta name="description" content="Get from zero to your first automated jean-ci PR review in under 10 minutes using Docker Compose or Node.js, additive custom checks, and /review triggers." />
+  <link rel="canonical" href="https://telegraphic-dev.github.io/jean-ci/quickstart.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="alternate" type="text/markdown" href="./quickstart.md" title="Markdown version of Quickstart" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="LLMs documentation index" />
+  <link rel="alternate" type="text/plain" href="./llms-full.txt" title="Full jean-ci documentation for LLMs" />
+  <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Quickstart — jean-ci docs" />
+  <meta property="og:description" content="Start jean-ci with Docker Compose or Node.js, verify health, add one additive check, and trigger your first review." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="./assets/style.css" />
+  <script>(function(){try{var t=localStorage.getItem('jean-ci-docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <script defer src="./assets/docs.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Quickstart — jean-ci",
+    "description": "Get from zero to your first automated jean-ci PR review in under 10 minutes.",
+    "url": "https://telegraphic-dev.github.io/jean-ci/quickstart.html"
+  }
+  </script>
 </head>
 <body>
-  <main class="page-shell">
-    <div class="topbar">
-      <a class="toplink" href="./index.html">← Docs home</a>
-      <div class="subnav">
-        <a class="navlink" href="./prompt-handbook.html">Prompt handbook</a>
-        <a class="navlink" href="./troubleshooting.html">Troubleshooting</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="docs-sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a class="brand-link" href="./index.html">
+          <img class="brand-logo" src="./assets/logo.svg" alt="" width="26" height="26" />
+          <span>jean-ci</span>
+        </a>
+        <span class="version-tag">v0.13.0</span>
+        <nav class="header-nav" aria-label="Primary">
+          <a href="./quickstart.html" aria-current="page">Docs</a>
+          <a href="./prompt-handbook.html">Prompt Handbook</a>
+          <a href="./mcp-and-agents.html">MCP &amp; Agents</a>
+          <a href="./api-and-deployments.html">API &amp; Deploys</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="search-trigger" type="button" data-search-open aria-label="Search documentation">
+          <span class="search-trigger-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="search-trigger-text">Search docs…</span>
+          </span>
+          <kbd class="kbd-hint">⌘K</kbd>
+        </button>
+        <a class="agent-pill-link" href="./llms.txt">llms.txt</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/telegraphic-dev/jean-ci" target="_blank" rel="noopener noreferrer" aria-label="jean-ci on GitHub" title="GitHub repository">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
       </div>
     </div>
+  </header>
 
-    <section class="hero">
-      <div class="kicker">Quickstart</div>
-      <h1>Get from zero to your first jean-ci review.</h1>
-      <p>This path assumes you want the built-in review running first, then one extra repo-specific check. Each step includes what to paste and what success looks like.</p>
-      <div class="anchor-list">
-        <a href="#step-1">Start the app</a>
-        <a href="#step-2">Know defaults</a>
-        <a href="#step-3">Add a check</a>
-        <a href="#step-4">Trigger review</a>
-      </div>
-    </section>
-
-    <section id="step-1" class="section step">
-      <h2>1. Start jean-ci locally or in your environment</h2>
-      <p>Use the app normally first. Don’t add repo prompts until the base app health and GitHub App wiring are working.</p>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Start the app</div>
-          <button class="copy-button" data-copy-target="quickstart-start">Copy</button>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+  <div class="docs-shell">
+    <nav id="docs-sidebar" class="docs-sidebar" aria-label="Documentation">
+      <div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Getting Started</p>
+          <ul class="sidebar-list">
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./quickstart.html" aria-current="page">Quickstart</a></li>
+            <li><a href="./github-app-checklist.html">GitHub App Checklist</a></li>
+          </ul>
         </div>
-        <pre><code id="quickstart-start">cp .env.example .env
+        <div class="sidebar-group">
+          <p class="sidebar-heading">PR Reviews</p>
+          <ul class="sidebar-list">
+            <li><a href="./prompt-handbook.html">Prompt Handbook</a></li>
+            <li><a href="./tool-approvals.html">Tool Approvals</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Agents &amp; Integrations</p>
+          <ul class="sidebar-list">
+            <li><a href="./mcp-and-agents.html">MCP Server &amp; Agents</a></li>
+            <li><a href="./api-and-deployments.html">Public API &amp; Deployments</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Operations</p>
+          <ul class="sidebar-list">
+            <li><a href="./gateway-security.html">Gateway Security</a></li>
+            <li><a href="./troubleshooting.html">Troubleshooting</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="sidebar-agent-box">
+        <p class="sidebar-agent-title">For AI Agents</p>
+        <div class="sidebar-agent-links">
+          <a href="./llms.txt">llms.txt <span>→</span></a>
+          <a href="./llms-full.txt">llms-full.txt <span>→</span></a>
+          <a href="./quickstart.md">quickstart.md <span>→</span></a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main-content" class="docs-main">
+      <article class="docs-article">
+        <div class="page-meta-bar">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="./index.html">Docs</a>
+            <span class="sep">/</span>
+            <span>Getting Started</span>
+            <span class="sep">/</span>
+            <span class="current">Quickstart</span>
+          </nav>
+          <div class="agent-actions">
+            <button class="action-chip" type="button" data-copy-md="./quickstart.md">
+              <span class="action-label">Copy Markdown</span>
+            </button>
+            <a class="action-chip" href="./quickstart.md">View .md</a>
+          </div>
+        </div>
+
+        <h1>Quickstart</h1>
+        <p class="page-lead">Get from zero to your first automated <code>jean-ci</code> pull request review in under 10 minutes: start the server, understand the built-in default review, add one additive check, and verify with <code>/review</code>.</p>
+
+        <h2 id="start-jean-ci">1. Start jean-ci</h2>
+        <p>Verify the base server health and GitHub App wiring before adding custom repo prompts. The recommended easy-setup path uses Bash and Docker Compose only.</p>
+
+        <div class="tabs-container" data-tabs>
+          <div class="tabs-list" role="tablist" aria-label="Installation method">
+            <button class="tab-button" role="tab" aria-selected="true" id="qs-tab-docker" aria-controls="qs-panel-docker" type="button">Docker Compose (Recommended)</button>
+            <button class="tab-button" role="tab" aria-selected="false" id="qs-tab-node" aria-controls="qs-panel-node" type="button">Local Node.js</button>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="qs-panel-docker" aria-labelledby="qs-tab-docker">
+            <div class="tab-panel-label">Docker Compose (Recommended)</div>
+            <div class="code-card">
+              <div class="code-toolbar">
+                <div class="code-meta">
+                  <span class="code-title">Bootstrap &amp; launch with Docker Compose</span>
+                  <span class="code-lang">bash</span>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="qs-docker">Copy</button>
+              </div>
+              <pre><code id="qs-docker">make bootstrap
+# Edit .env and replace required GitHub App + OpenClaw placeholders
+make doctor
+docker compose up -d --build</code></pre>
+            </div>
+            <p><code>make bootstrap</code> creates <code>.env</code>, generates local secrets, and syncs a URL-encoded <code>DATABASE_URL</code> from <code>POSTGRES_*</code>. <code>make doctor</code> fails until you replace the placeholder GitHub App and OpenClaw credentials with real values.</p>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="qs-panel-node" aria-labelledby="qs-tab-node">
+            <div class="tab-panel-label">Local Node.js</div>
+            <div class="code-card">
+              <div class="code-toolbar">
+                <div class="code-meta">
+                  <span class="code-title">Build &amp; run locally with npm</span>
+                  <span class="code-lang">bash</span>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="qs-node">Copy</button>
+              </div>
+              <pre><code id="qs-node">cp .env.example .env
 npm ci
 npm run build
 npm run start</code></pre>
-      </div>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Verify health</div>
-          <button class="copy-button" data-copy-target="quickstart-health">Copy</button>
+            </div>
+          </div>
         </div>
-        <pre><code id="quickstart-health">curl -s http://localhost:3000/api/health</code></pre>
-      </div>
-      <div class="callout success">
-        <h3>Expected result</h3>
-        <p>A healthy response such as <code>{"ok":true}</code>.</p>
-      </div>
-    </section>
 
-    <section id="step-2" class="section dual">
-      <article class="callout info">
-        <h2>2. Know what runs by default</h2>
-        <p>The built-in <strong>jean-ci / Code Review</strong> check is the baseline review. If PR review is enabled for a repo, that check runs even if the repo has no <code>.jean-ci/pr-checks/</code> folder yet.</p>
-      </article>
-      <article class="callout warn">
-        <h2>What custom prompts do</h2>
-        <p>Files in <code>.jean-ci/pr-checks/*.md</code> only add extra checks. They do <strong>not</strong> replace the built-in review or the built-in PR review comment.</p>
-      </article>
-    </section>
-
-    <section id="step-3" class="section step">
-      <h2>3. Add one repo-specific check</h2>
-      <p>This creates an extra security check in addition to the default Code Review.</p>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Create <code>.jean-ci/pr-checks/security.md</code></div>
-          <button class="copy-button" data-copy-target="quickstart-security-check">Copy</button>
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Verify service health</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="qs-health">Copy</button>
+          </div>
+          <pre><code id="qs-health">curl -s http://localhost:3000/api/health</code></pre>
         </div>
-        <pre><code id="quickstart-security-check">mkdir -p .jean-ci/pr-checks
+
+        <div class="callout success">
+          <div class="callout-title">Expected result</div>
+          <p>A healthy JSON response such as <code>{"ok":true}</code>. If you are upgrading an existing database, run <code>psql "$DATABASE_URL" -f scripts/migrate-add-manual-review-override-columns.sql</code> before starting the new build.</p>
+        </div>
+
+        <h2 id="default-behavior">2. Know what runs by default</h2>
+        <p>Before committing any repository prompts, keep this mental model in mind:</p>
+
+        <div class="card-grid two-col">
+          <div class="callout info" style="margin:0">
+            <div class="callout-title">Built-in baseline review</div>
+            <p><strong>jean-ci / Code Review</strong> is always created and always runs whenever PR review is enabled for a repo — even with zero <code>.jean-ci/pr-checks/</code> files. It also posts the visible PR review comment.</p>
+          </div>
+          <div class="callout warn" style="margin:0">
+            <div class="callout-title">Custom checks are additive</div>
+            <p>Files in <code>.jean-ci/pr-checks/*.md</code> add extra GitHub Checks. They <strong>never</strong> disable, hide, or replace the built-in Code Review. Malformed custom prompts fail fast while the built-in review keeps running.</p>
+          </div>
+        </div>
+
+        <h2 id="add-custom-check">3. Add one repo-specific check</h2>
+        <p>Add a focused security check at <code>.jean-ci/pr-checks/security.md</code> alongside the default Code Review:</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Create .jean-ci/pr-checks/security.md</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="qs-security-check">Copy</button>
+          </div>
+          <pre><code id="qs-security-check">mkdir -p .jean-ci/pr-checks
 cat &gt; .jean-ci/pr-checks/security.md &lt;&lt;'EOF'
 # Security Review
 
@@ -90,58 +238,103 @@ Only fail for real merge-blocking problems.
 - **FAIL** when the diff introduces a real vulnerability, exposes secrets, or removes a required authorization or validation guard.
 - **PASS** when no merge-blocking security issues are present in the diff.
 EOF</code></pre>
-      </div>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Commit the prompt</div>
-          <button class="copy-button" data-copy-target="quickstart-commit">Copy</button>
         </div>
-        <pre><code id="quickstart-commit">git add .jean-ci/pr-checks/security.md
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Commit the prompt to your PR branch</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="qs-commit">Copy</button>
+          </div>
+          <pre><code id="qs-commit">git add .jean-ci/pr-checks/security.md
 git commit -m "chore: add jean-ci security review"</code></pre>
-      </div>
-    </section>
-
-    <section id="step-4" class="section step">
-      <h2>4. Trigger a review</h2>
-      <p>jean-ci runs on PR open, synchronize, ready-for-review, and explicit <code>/review</code> comments.</p>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Force a rerun on an existing PR</div>
-          <button class="copy-button" data-copy-target="quickstart-review">Copy</button>
         </div>
-        <pre><code id="quickstart-review">gh pr comment &lt;pr-number&gt; --body "/review"</code></pre>
-      </div>
-      <div class="callout success">
-        <h3>Expected result</h3>
-        <ul class="checklist">
-          <li>One always-on <code>jean-ci / Code Review</code> check</li>
-          <li>One additional <code>jean-ci / security.md</code> check</li>
-          <li>A visible PR review comment created by the built-in Code Review</li>
-        </ul>
-      </div>
-    </section>
 
-    <section class="section step">
-      <h2>5. OpenClaw-ready prompt to ask an agent for the setup</h2>
-      <p>If you want OpenClaw to generate the repo-side prompt files for you, paste this directly into your agent chat.</p>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">OpenClaw agent prompt</div>
-          <button class="copy-button" data-copy-target="quickstart-agent-prompt">Copy</button>
+        <h2 id="trigger-review">4. Trigger and verify a review</h2>
+        <p><code>jean-ci</code> triggers automatically on PR <code>opened</code>, <code>reopened</code>, <code>synchronize</code>, <code>ready_for_review</code>, and explicit <code>/review</code> comments.</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Force a rerun on an existing PR</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="qs-trigger">Copy</button>
+          </div>
+          <pre><code id="qs-trigger">gh pr comment &lt;pr-number&gt; --body "/review"</code></pre>
         </div>
-        <pre><code id="quickstart-agent-prompt">Set up jean-ci PR reviews in this repository.
+
+        <div class="callout success">
+          <div class="callout-title">Expected GitHub PR output</div>
+          <ul>
+            <li>One always-on <code>jean-ci / Code Review</code> check</li>
+            <li>One additional <code>jean-ci / security.md</code> check</li>
+            <li>A visible PR review comment created by the built-in Code Review</li>
+          </ul>
+        </div>
+
+        <h2 id="agent-prompt">5. Copy-paste prompt for coding agents</h2>
+        <p>If you want OpenClaw, Antigravity, Claude Code, or Cursor to bootstrap repo-side checks for you, paste this directly into your agent chat:</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Agent setup prompt</span>
+              <span class="code-lang">text</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="qs-agent-prompt">Copy</button>
+          </div>
+          <pre><code id="qs-agent-prompt">Set up jean-ci PR reviews in this repository.
 
 Requirements:
 - Keep the built-in default `jean-ci / Code Review` enabled and untouched.
 - Add one additive custom check at `.jean-ci/pr-checks/security.md`.
-- Use the structured jean-ci prompt format with `## Purpose`, `## Review Instructions`, and `## Verdict Criteria`.
+- Use the structured jean-ci prompt format with `# Title`, `## Purpose`, `## Review Instructions`, and `## Verdict Criteria` (explicit PASS and FAIL conditions).
 - Make the custom check fail only for merge-blocking security issues.
 - Commit the changes on a fresh branch and open a PR.
 - In the PR summary, explicitly state that `.jean-ci/pr-checks/*` is additive and does not replace the built-in review.</code></pre>
-      </div>
-    </section>
+        </div>
 
-    <footer class="page-footer">If you only remember one thing: custom checks are additive; the built-in Code Review is the always-on default.</footer>
-  </main>
+        <nav class="page-nav" aria-label="Pagination">
+          <a class="page-nav-link prev" href="./index.html">
+            <span class="page-nav-dir">← Previous</span>
+            <span class="page-nav-label">Overview</span>
+          </a>
+          <a class="page-nav-link next" href="./github-app-checklist.html">
+            <span class="page-nav-dir">Next →</span>
+            <span class="page-nav-label">GitHub App Checklist</span>
+          </a>
+        </nav>
+
+        <footer class="page-footer">
+          <span>Custom checks are additive; the built-in Code Review is the always-on default.</span>
+          <div class="footer-links">
+            <a href="./quickstart.md">View Markdown</a>
+            <a href="./llms.txt">llms.txt</a>
+            <a href="https://github.com/telegraphic-dev/jean-ci/blob/main/docs/quickstart.html" target="_blank" rel="noopener noreferrer">Edit on GitHub</a>
+          </div>
+        </footer>
+      </article>
+    </main>
+
+    <aside class="docs-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul class="toc-list">
+        <li><a href="#start-jean-ci">1. Start jean-ci</a></li>
+        <li><a href="#default-behavior">2. Know what runs by default</a></li>
+        <li><a href="#add-custom-check">3. Add one custom check</a></li>
+        <li><a href="#trigger-review">4. Trigger and verify</a></li>
+        <li><a href="#agent-prompt">5. Agent setup prompt</a></li>
+      </ul>
+      <div class="toc-agent-block">
+        <p class="toc-title">Agent actions</p>
+        <button type="button" data-copy-md="./quickstart.md"><span class="action-label">Copy page as Markdown</span></button>
+        <a href="./quickstart.md">Open raw quickstart.md</a>
+        <a href="./llms-full.txt">Open full llms-full.txt</a>
+      </div>
+    </aside>
+  </div>
 </body>
 </html>

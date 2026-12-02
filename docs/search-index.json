@@ -1,0 +1,907 @@
+{
+  "version": "0.13.0",
+  "baseUrl": "https://telegraphic-dev.github.io/jean-ci/",
+  "llmsTxt": "https://telegraphic-dev.github.io/jean-ci/llms.txt",
+  "llmsFullTxt": "https://telegraphic-dev.github.io/jean-ci/llms-full.txt",
+  "entries": [
+    {
+      "kind": "page",
+      "title": "Overview",
+      "section": "Getting Started",
+      "url": "./index.html",
+      "markdownUrl": "./index.md",
+      "summary": "Official documentation for jean-ci: automated GitHub PR reviews, additive repo checks, MCP 2026-07-28 server with OAuth 2.1, Hermes tool approvals, Public REST API, and Coolify auto-deploy.",
+      "keywords": [
+        "jean-ci",
+        "oss",
+        "pr review",
+        "github app",
+        "mcp",
+        "coolify",
+        "docker compose",
+        "llms.txt"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "Quickstart",
+      "section": "Getting Started",
+      "url": "./quickstart.html",
+      "markdownUrl": "./quickstart.md",
+      "summary": "Get from zero to your first automated jean-ci PR review in under 10 minutes using Docker Compose or Node.js, additive custom checks, and /review triggers.",
+      "keywords": [
+        "install",
+        "bootstrap",
+        "doctor",
+        "docker compose",
+        "health",
+        "security.md",
+        "/review",
+        "default",
+        "additive"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Quickstart — 1. Start jean-ci",
+      "section": "Getting Started",
+      "url": "./quickstart.html#start-jean-ci",
+      "markdownUrl": "./quickstart.md",
+      "summary": "Get from zero to your first automated jean-ci PR review in under 10 minutes using Docker Compose or Node.js, additive custom checks, and /review triggers.",
+      "keywords": [
+        "install",
+        "bootstrap",
+        "doctor",
+        "docker compose",
+        "health",
+        "security.md",
+        "/review",
+        "default",
+        "additive",
+        "1. start jean-ci"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Quickstart — 2. Know what runs by default",
+      "section": "Getting Started",
+      "url": "./quickstart.html#default-behavior",
+      "markdownUrl": "./quickstart.md",
+      "summary": "Get from zero to your first automated jean-ci PR review in under 10 minutes using Docker Compose or Node.js, additive custom checks, and /review triggers.",
+      "keywords": [
+        "install",
+        "bootstrap",
+        "doctor",
+        "docker compose",
+        "health",
+        "security.md",
+        "/review",
+        "default",
+        "additive",
+        "2. know what runs by default"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Quickstart — 3. Add one repo-specific check",
+      "section": "Getting Started",
+      "url": "./quickstart.html#add-custom-check",
+      "markdownUrl": "./quickstart.md",
+      "summary": "Get from zero to your first automated jean-ci PR review in under 10 minutes using Docker Compose or Node.js, additive custom checks, and /review triggers.",
+      "keywords": [
+        "install",
+        "bootstrap",
+        "doctor",
+        "docker compose",
+        "health",
+        "security.md",
+        "/review",
+        "default",
+        "additive",
+        "3. add one repo-specific check"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Quickstart — 4. Trigger and verify a review",
+      "section": "Getting Started",
+      "url": "./quickstart.html#trigger-review",
+      "markdownUrl": "./quickstart.md",
+      "summary": "Get from zero to your first automated jean-ci PR review in under 10 minutes using Docker Compose or Node.js, additive custom checks, and /review triggers.",
+      "keywords": [
+        "install",
+        "bootstrap",
+        "doctor",
+        "docker compose",
+        "health",
+        "security.md",
+        "/review",
+        "default",
+        "additive",
+        "4. trigger and verify a review"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Quickstart — 5. Copy-paste prompt for coding agents",
+      "section": "Getting Started",
+      "url": "./quickstart.html#agent-prompt",
+      "markdownUrl": "./quickstart.md",
+      "summary": "Get from zero to your first automated jean-ci PR review in under 10 minutes using Docker Compose or Node.js, additive custom checks, and /review triggers.",
+      "keywords": [
+        "install",
+        "bootstrap",
+        "doctor",
+        "docker compose",
+        "health",
+        "security.md",
+        "/review",
+        "default",
+        "additive",
+        "5. copy-paste prompt for coding agents"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "GitHub App Checklist",
+      "section": "Getting Started",
+      "url": "./github-app-checklist.html",
+      "markdownUrl": "./github-app-checklist.md",
+      "summary": "Required GitHub App repository permissions, webhook events, environment variables, and CLI installation checks for jean-ci.",
+      "keywords": [
+        "permissions",
+        "webhooks",
+        "issue_comment",
+        "registry_package",
+        "workflow_run",
+        "checks",
+        "GITHUB_APP_ID",
+        "gh api /app"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "GitHub App Checklist — Required repository permissions",
+      "section": "Getting Started",
+      "url": "./github-app-checklist.html#permissions",
+      "markdownUrl": "./github-app-checklist.md",
+      "summary": "Required GitHub App repository permissions, webhook events, environment variables, and CLI installation checks for jean-ci.",
+      "keywords": [
+        "permissions",
+        "webhooks",
+        "issue_comment",
+        "registry_package",
+        "workflow_run",
+        "checks",
+        "GITHUB_APP_ID",
+        "gh api /app",
+        "required repository permissions"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "GitHub App Checklist — Webhook events to subscribe to",
+      "section": "Getting Started",
+      "url": "./github-app-checklist.html#webhook-events",
+      "markdownUrl": "./github-app-checklist.md",
+      "summary": "Required GitHub App repository permissions, webhook events, environment variables, and CLI installation checks for jean-ci.",
+      "keywords": [
+        "permissions",
+        "webhooks",
+        "issue_comment",
+        "registry_package",
+        "workflow_run",
+        "checks",
+        "GITHUB_APP_ID",
+        "gh api /app",
+        "webhook events to subscribe to"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "GitHub App Checklist — Environment variables",
+      "section": "Getting Started",
+      "url": "./github-app-checklist.html#env-vars",
+      "markdownUrl": "./github-app-checklist.md",
+      "summary": "Required GitHub App repository permissions, webhook events, environment variables, and CLI installation checks for jean-ci.",
+      "keywords": [
+        "permissions",
+        "webhooks",
+        "issue_comment",
+        "registry_package",
+        "workflow_run",
+        "checks",
+        "GITHUB_APP_ID",
+        "gh api /app",
+        "environment variables"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "GitHub App Checklist — Verify installation",
+      "section": "Getting Started",
+      "url": "./github-app-checklist.html#verify-install",
+      "markdownUrl": "./github-app-checklist.md",
+      "summary": "Required GitHub App repository permissions, webhook events, environment variables, and CLI installation checks for jean-ci.",
+      "keywords": [
+        "permissions",
+        "webhooks",
+        "issue_comment",
+        "registry_package",
+        "workflow_run",
+        "checks",
+        "GITHUB_APP_ID",
+        "gh api /app",
+        "verify installation"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "Prompt Handbook",
+      "section": "PR Reviews",
+      "url": "./prompt-handbook.html",
+      "markdownUrl": "./prompt-handbook.md",
+      "summary": "Write deterministic custom .jean-ci/pr-checks/*.md prompts with required schema, starter prompt library, E2E Playwright checks, and copy-paste prompts for coding agents.",
+      "keywords": [
+        "schema",
+        "purpose",
+        "review instructions",
+        "verdict criteria",
+        "pass",
+        "fail",
+        "migration-safety",
+        "tests-and-docs",
+        "playwright",
+        "e2e",
+        "openclaw"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Prompt Handbook — Required schema for custom checks",
+      "section": "PR Reviews",
+      "url": "./prompt-handbook.html#schema",
+      "markdownUrl": "./prompt-handbook.md",
+      "summary": "Write deterministic custom .jean-ci/pr-checks/*.md prompts with required schema, starter prompt library, E2E Playwright checks, and copy-paste prompts for coding agents.",
+      "keywords": [
+        "schema",
+        "purpose",
+        "review instructions",
+        "verdict criteria",
+        "pass",
+        "fail",
+        "migration-safety",
+        "tests-and-docs",
+        "playwright",
+        "e2e",
+        "openclaw",
+        "required schema for custom checks"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Prompt Handbook — Principles that hold up in production",
+      "section": "PR Reviews",
+      "url": "./prompt-handbook.html#principles",
+      "markdownUrl": "./prompt-handbook.md",
+      "summary": "Write deterministic custom .jean-ci/pr-checks/*.md prompts with required schema, starter prompt library, E2E Playwright checks, and copy-paste prompts for coding agents.",
+      "keywords": [
+        "schema",
+        "purpose",
+        "review instructions",
+        "verdict criteria",
+        "pass",
+        "fail",
+        "migration-safety",
+        "tests-and-docs",
+        "playwright",
+        "e2e",
+        "openclaw",
+        "principles that hold up in production"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Prompt Handbook — Starter prompt library",
+      "section": "PR Reviews",
+      "url": "./prompt-handbook.html#starter-library",
+      "markdownUrl": "./prompt-handbook.md",
+      "summary": "Write deterministic custom .jean-ci/pr-checks/*.md prompts with required schema, starter prompt library, E2E Playwright checks, and copy-paste prompts for coding agents.",
+      "keywords": [
+        "schema",
+        "purpose",
+        "review instructions",
+        "verdict criteria",
+        "pass",
+        "fail",
+        "migration-safety",
+        "tests-and-docs",
+        "playwright",
+        "e2e",
+        "openclaw",
+        "starter prompt library"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Prompt Handbook — Browser-based E2E checks",
+      "section": "PR Reviews",
+      "url": "./prompt-handbook.html#e2e-checks",
+      "markdownUrl": "./prompt-handbook.md",
+      "summary": "Write deterministic custom .jean-ci/pr-checks/*.md prompts with required schema, starter prompt library, E2E Playwright checks, and copy-paste prompts for coding agents.",
+      "keywords": [
+        "schema",
+        "purpose",
+        "review instructions",
+        "verdict criteria",
+        "pass",
+        "fail",
+        "migration-safety",
+        "tests-and-docs",
+        "playwright",
+        "e2e",
+        "openclaw",
+        "browser-based e2e checks"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Prompt Handbook — Copy-paste prompts for coding agents",
+      "section": "PR Reviews",
+      "url": "./prompt-handbook.html#agent-prompts",
+      "markdownUrl": "./prompt-handbook.md",
+      "summary": "Write deterministic custom .jean-ci/pr-checks/*.md prompts with required schema, starter prompt library, E2E Playwright checks, and copy-paste prompts for coding agents.",
+      "keywords": [
+        "schema",
+        "purpose",
+        "review instructions",
+        "verdict criteria",
+        "pass",
+        "fail",
+        "migration-safety",
+        "tests-and-docs",
+        "playwright",
+        "e2e",
+        "openclaw",
+        "copy-paste prompts for coding agents"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "Tool Approvals",
+      "section": "PR Reviews",
+      "url": "./tool-approvals.html",
+      "markdownUrl": "./tool-approvals.md",
+      "summary": "Approval-aware Hermes PR reviews in jean-ci: human-only Approve once / Deny flow, 30-minute wait window, Restart review, and strict security boundaries.",
+      "keywords": [
+        "hermes",
+        "approve once",
+        "deny",
+        "pending_controls",
+        "restart review",
+        "timeout",
+        "1800",
+        "security boundary",
+        "OPENCLAW_USE_RUNS"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Tool Approvals — How approval-aware reviews work",
+      "section": "PR Reviews",
+      "url": "./tool-approvals.html#workflow",
+      "markdownUrl": "./tool-approvals.md",
+      "summary": "Approval-aware Hermes PR reviews in jean-ci: human-only Approve once / Deny flow, 30-minute wait window, Restart review, and strict security boundaries.",
+      "keywords": [
+        "hermes",
+        "approve once",
+        "deny",
+        "pending_controls",
+        "restart review",
+        "timeout",
+        "1800",
+        "security boundary",
+        "OPENCLAW_USE_RUNS",
+        "how approval-aware reviews work"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Tool Approvals — Human-only security boundary",
+      "section": "PR Reviews",
+      "url": "./tool-approvals.html#security-boundary",
+      "markdownUrl": "./tool-approvals.md",
+      "summary": "Approval-aware Hermes PR reviews in jean-ci: human-only Approve once / Deny flow, 30-minute wait window, Restart review, and strict security boundaries.",
+      "keywords": [
+        "hermes",
+        "approve once",
+        "deny",
+        "pending_controls",
+        "restart review",
+        "timeout",
+        "1800",
+        "security boundary",
+        "OPENCLAW_USE_RUNS",
+        "human-only security boundary"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Tool Approvals — Restarting after expiry",
+      "section": "PR Reviews",
+      "url": "./tool-approvals.html#restart-review",
+      "markdownUrl": "./tool-approvals.md",
+      "summary": "Approval-aware Hermes PR reviews in jean-ci: human-only Approve once / Deny flow, 30-minute wait window, Restart review, and strict security boundaries.",
+      "keywords": [
+        "hermes",
+        "approve once",
+        "deny",
+        "pending_controls",
+        "restart review",
+        "timeout",
+        "1800",
+        "security boundary",
+        "OPENCLAW_USE_RUNS",
+        "restarting after expiry"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Tool Approvals — Configuration prerequisites",
+      "section": "PR Reviews",
+      "url": "./tool-approvals.html#configuration",
+      "markdownUrl": "./tool-approvals.md",
+      "summary": "Approval-aware Hermes PR reviews in jean-ci: human-only Approve once / Deny flow, 30-minute wait window, Restart review, and strict security boundaries.",
+      "keywords": [
+        "hermes",
+        "approve once",
+        "deny",
+        "pending_controls",
+        "restart review",
+        "timeout",
+        "1800",
+        "security boundary",
+        "OPENCLAW_USE_RUNS",
+        "configuration prerequisites"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Tool Approvals — Verification suites",
+      "section": "PR Reviews",
+      "url": "./tool-approvals.html#verification",
+      "markdownUrl": "./tool-approvals.md",
+      "summary": "Approval-aware Hermes PR reviews in jean-ci: human-only Approve once / Deny flow, 30-minute wait window, Restart review, and strict security boundaries.",
+      "keywords": [
+        "hermes",
+        "approve once",
+        "deny",
+        "pending_controls",
+        "restart review",
+        "timeout",
+        "1800",
+        "security boundary",
+        "OPENCLAW_USE_RUNS",
+        "verification suites"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "MCP Server & Agents",
+      "section": "Agents & Integrations",
+      "url": "./mcp-and-agents.html",
+      "markdownUrl": "./mcp-and-agents.md",
+      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "keywords": [
+        "mcp",
+        "2026-07-28",
+        "oauth 2.1",
+        "pkce",
+        "dcr",
+        "cimd",
+        "antigravity",
+        "agy plugin",
+        "mcp apps",
+        "mcp tasks",
+        "mcp events",
+        "skills",
+        "tools",
+        "llms.txt"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "MCP Server & Agents — Protocol & discovery endpoints",
+      "section": "Agents & Integrations",
+      "url": "./mcp-and-agents.html#endpoints",
+      "markdownUrl": "./mcp-and-agents.md",
+      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "keywords": [
+        "mcp",
+        "2026-07-28",
+        "oauth 2.1",
+        "pkce",
+        "dcr",
+        "cimd",
+        "antigravity",
+        "agy plugin",
+        "mcp apps",
+        "mcp tasks",
+        "mcp events",
+        "skills",
+        "tools",
+        "llms.txt",
+        "protocol & discovery endpoints"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "MCP Server & Agents — Client configuration",
+      "section": "Agents & Integrations",
+      "url": "./mcp-and-agents.html#client-setup",
+      "markdownUrl": "./mcp-and-agents.md",
+      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "keywords": [
+        "mcp",
+        "2026-07-28",
+        "oauth 2.1",
+        "pkce",
+        "dcr",
+        "cimd",
+        "antigravity",
+        "agy plugin",
+        "mcp apps",
+        "mcp tasks",
+        "mcp events",
+        "skills",
+        "tools",
+        "llms.txt",
+        "client configuration"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "MCP Server & Agents — Official MCP extensions enabled",
+      "section": "Agents & Integrations",
+      "url": "./mcp-and-agents.html#extensions",
+      "markdownUrl": "./mcp-and-agents.md",
+      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "keywords": [
+        "mcp",
+        "2026-07-28",
+        "oauth 2.1",
+        "pkce",
+        "dcr",
+        "cimd",
+        "antigravity",
+        "agy plugin",
+        "mcp apps",
+        "mcp tasks",
+        "mcp events",
+        "skills",
+        "tools",
+        "llms.txt",
+        "official mcp extensions enabled"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "MCP Server & Agents — Tools, resources & prompts",
+      "section": "Agents & Integrations",
+      "url": "./mcp-and-agents.html#tools",
+      "markdownUrl": "./mcp-and-agents.md",
+      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "keywords": [
+        "mcp",
+        "2026-07-28",
+        "oauth 2.1",
+        "pkce",
+        "dcr",
+        "cimd",
+        "antigravity",
+        "agy plugin",
+        "mcp apps",
+        "mcp tasks",
+        "mcp events",
+        "skills",
+        "tools",
+        "llms.txt",
+        "tools, resources & prompts"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "MCP Server & Agents — Agent-friendly documentation endpoints",
+      "section": "Agents & Integrations",
+      "url": "./mcp-and-agents.html#agent-docs-spec",
+      "markdownUrl": "./mcp-and-agents.md",
+      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "keywords": [
+        "mcp",
+        "2026-07-28",
+        "oauth 2.1",
+        "pkce",
+        "dcr",
+        "cimd",
+        "antigravity",
+        "agy plugin",
+        "mcp apps",
+        "mcp tasks",
+        "mcp events",
+        "skills",
+        "tools",
+        "llms.txt",
+        "agent-friendly documentation endpoints"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "Public API & Deployments",
+      "section": "Agents & Integrations",
+      "url": "./api-and-deployments.html",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
+      "keywords": [
+        "openapi",
+        "rest api",
+        "local-review",
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "paperclip"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Public API & Deployments — Public REST API",
+      "section": "Agents & Integrations",
+      "url": "./api-and-deployments.html#public-api",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
+      "keywords": [
+        "openapi",
+        "rest api",
+        "local-review",
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "paperclip",
+        "public rest api"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Public API & Deployments — Pre-push local diff review",
+      "section": "Agents & Integrations",
+      "url": "./api-and-deployments.html#local-review",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
+      "keywords": [
+        "openapi",
+        "rest api",
+        "local-review",
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "paperclip",
+        "pre-push local diff review"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Public API & Deployments — Coolify auto-deploy",
+      "section": "Agents & Integrations",
+      "url": "./api-and-deployments.html#coolify-deploy",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
+      "keywords": [
+        "openapi",
+        "rest api",
+        "local-review",
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "paperclip",
+        "coolify auto-deploy"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Public API & Deployments — Post-deployment smoke tests",
+      "section": "Agents & Integrations",
+      "url": "./api-and-deployments.html#smoke-tests",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
+      "keywords": [
+        "openapi",
+        "rest api",
+        "local-review",
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "paperclip",
+        "post-deployment smoke tests"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Public API & Deployments — Paperclip PR sync",
+      "section": "Agents & Integrations",
+      "url": "./api-and-deployments.html#paperclip-sync",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
+      "keywords": [
+        "openapi",
+        "rest api",
+        "local-review",
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "paperclip",
+        "paperclip pr sync"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "Gateway Security",
+      "section": "Operations",
+      "url": "./gateway-security.html",
+      "markdownUrl": "./gateway-security.md",
+      "summary": "Secure your OpenClaw and Hermes gateway connection for jean-ci: private proxy topology, dedicated device tokens, PAIRING_REQUIRED recovery, and zero-downtime token rotation.",
+      "keywords": [
+        "openclaw",
+        "gateway",
+        "token",
+        "rotation",
+        "pairing_required",
+        "openclaw devices",
+        "auth_token_mismatch",
+        "proxy"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Gateway Security — Recommended connection shape",
+      "section": "Operations",
+      "url": "./gateway-security.html#connection-shape",
+      "markdownUrl": "./gateway-security.md",
+      "summary": "Secure your OpenClaw and Hermes gateway connection for jean-ci: private proxy topology, dedicated device tokens, PAIRING_REQUIRED recovery, and zero-downtime token rotation.",
+      "keywords": [
+        "openclaw",
+        "gateway",
+        "token",
+        "rotation",
+        "pairing_required",
+        "openclaw devices",
+        "auth_token_mismatch",
+        "proxy",
+        "recommended connection shape"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Gateway Security — Least-privilege habits",
+      "section": "Operations",
+      "url": "./gateway-security.html#hygiene",
+      "markdownUrl": "./gateway-security.md",
+      "summary": "Secure your OpenClaw and Hermes gateway connection for jean-ci: private proxy topology, dedicated device tokens, PAIRING_REQUIRED recovery, and zero-downtime token rotation.",
+      "keywords": [
+        "openclaw",
+        "gateway",
+        "token",
+        "rotation",
+        "pairing_required",
+        "openclaw devices",
+        "auth_token_mismatch",
+        "proxy",
+        "least-privilege habits"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Gateway Security — Device pairing & auth recovery",
+      "section": "Operations",
+      "url": "./gateway-security.html#pairing-recovery",
+      "markdownUrl": "./gateway-security.md",
+      "summary": "Secure your OpenClaw and Hermes gateway connection for jean-ci: private proxy topology, dedicated device tokens, PAIRING_REQUIRED recovery, and zero-downtime token rotation.",
+      "keywords": [
+        "openclaw",
+        "gateway",
+        "token",
+        "rotation",
+        "pairing_required",
+        "openclaw devices",
+        "auth_token_mismatch",
+        "proxy",
+        "device pairing & auth recovery"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Gateway Security — Safe token rotation workflow",
+      "section": "Operations",
+      "url": "./gateway-security.html#rotation",
+      "markdownUrl": "./gateway-security.md",
+      "summary": "Secure your OpenClaw and Hermes gateway connection for jean-ci: private proxy topology, dedicated device tokens, PAIRING_REQUIRED recovery, and zero-downtime token rotation.",
+      "keywords": [
+        "openclaw",
+        "gateway",
+        "token",
+        "rotation",
+        "pairing_required",
+        "openclaw devices",
+        "auth_token_mismatch",
+        "proxy",
+        "safe token rotation workflow"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "Troubleshooting",
+      "section": "Operations",
+      "url": "./troubleshooting.html",
+      "markdownUrl": "./troubleshooting.md",
+      "summary": "Fast symptom-to-fix guide for jean-ci: missing PR checks, malformed custom prompts, gateway PAIRING_REQUIRED errors, /review triggers, tool approvals, MCP OAuth, and Coolify deploys.",
+      "keywords": [
+        "debug",
+        "no checks",
+        "prompt error",
+        "pairing_required",
+        "403",
+        "origin",
+        "/review",
+        "coolify"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Troubleshooting — Symptom → likely cause → fix",
+      "section": "Operations",
+      "url": "./troubleshooting.html#matrix",
+      "markdownUrl": "./troubleshooting.md",
+      "summary": "Fast symptom-to-fix guide for jean-ci: missing PR checks, malformed custom prompts, gateway PAIRING_REQUIRED errors, /review triggers, tool approvals, MCP OAuth, and Coolify deploys.",
+      "keywords": [
+        "debug",
+        "no checks",
+        "prompt error",
+        "pairing_required",
+        "403",
+        "origin",
+        "/review",
+        "coolify",
+        "symptom → likely cause → fix"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Troubleshooting — Important mental model",
+      "section": "Operations",
+      "url": "./troubleshooting.html#mental-model",
+      "markdownUrl": "./troubleshooting.md",
+      "summary": "Fast symptom-to-fix guide for jean-ci: missing PR checks, malformed custom prompts, gateway PAIRING_REQUIRED errors, /review triggers, tool approvals, MCP OAuth, and Coolify deploys.",
+      "keywords": [
+        "debug",
+        "no checks",
+        "prompt error",
+        "pairing_required",
+        "403",
+        "origin",
+        "/review",
+        "coolify",
+        "important mental model"
+      ]
+    }
+  ]
+}
