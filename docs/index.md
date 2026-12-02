@@ -1,73 +1,77 @@
 # jean-ci Documentation
 
-> Automated pull request reviews, Model Context Protocol (`2026-07-28`) server, approval-aware Hermes checks, and GHCR-to-Coolify deployments for GitHub repositories and coding agents.
+> Self-hosted GitHub CI server for automated pull request reviews, additive repo-specific checks, GHCR-to-Coolify deployments, and post-deployment smoke tests.
 
 - **Repository**: https://github.com/telegraphic-dev/jean-ci
 - **Docs site**: https://telegraphic-dev.github.io/jean-ci/
 - **Version**: `0.13.0`
-- **Agent index**: [`llms.txt`](./llms.txt) · [`llms-full.txt`](./llms-full.txt)
+- **Plain-text / LLM index**: [`llms.txt`](./llms.txt) · [`llms-full.txt`](./llms-full.txt)
 
 ## Overview
 
-`jean-ci` is a self-hosted GitHub App and webhook orchestrator built for teams and AI coding agents:
+`jean-ci` is a self-hosted GitHub App and webhook orchestrator built around two core workflows:
 
-1. **Always-on Built-in PR Review** — Every PR in a review-enabled repository receives the baseline `jean-ci / Code Review` GitHub Check and a visible PR review comment.
-2. **Additive Custom Checks** — Commit structured markdown prompts to `.jean-ci/pr-checks/*.md` for domain-specific rules (security, migration safety, tests & docs, OpenAPI parity). Custom checks never disable or replace the built-in review.
-3. **Approval-Aware Hermes Reviews** — When a reviewer tool needs permission to inspect surrounding code or execute a command, the check stays in progress and links a GitHub admin to `/checks/<id>` for one-shot **Approve once** / **Deny**.
-4. **MCP Server (`2026-07-28`) & Antigravity Plugin** — Streamable HTTP MCP server at `/mcp` with automatic OAuth 2.1 (PKCE, DCR, CIMD), MCP Apps UI, MCP Tasks, Skills over MCP, and MCP Events (`pr_review.completed`, `pr_review.check_completed`, `pr_review.approval_required`).
-5. **Public REST API & Local Diff Reviews** — Token-protected `/api/public/v1/*` endpoints with OpenAPI spec at `/api/public/openapi.json` and pre-push local review via `POST /api/public/v1/local-review`.
-6. **Registry-Driven Coolify Deployments & Smoke Tests** — React to GHCR `registry_package` events (and `workflow_run` fallbacks) via `.jean-ci/deployments.yml` (or legacy `.jean-ci/coolify.yml`), then run post-deployment smoke tests from `.jean-ci/smoke-tests/*.md`.
+1. **Automated Pull Request Reviews** — Every PR in a review-enabled repository receives the always-on baseline `jean-ci / Code Review` GitHub Check and a visible PR review comment. Commit structured Markdown prompts to `.jean-ci/pr-checks/*.md` for additive domain-specific checks (security, migration safety, tests & docs, API parity, browser E2E checks) without replacing the built-in review.
+2. **GHCR-to-Coolify Deployments & Post-Deploy Smoke Tests** — React to GHCR container publishes (`registry_package` + default-branch `workflow_run` fallback) via `.jean-ci/deployments.yml` (or legacy `.jean-ci/coolify.yml`) to trigger buildpack-agnostic Coolify deployments, then verify live releases with `.jean-ci/smoke-tests/*.md`.
+3. **Admin Dashboard & Tool Approval Safety** — Manage enabled repositories, edit the global default review prompt, inspect webhook events in `/admin`, and handle one-shot human **Approve once** / **Deny** reviewer tool decisions at `/checks/<id>`.
+4. **Programmatic Integrations** — Query checks, pipelines, and deployments or run pre-push `local-review` diffs over the token-protected Public REST API (`/api/public/v1/*`, OpenAPI at `/api/public/openapi.json`), sync merged PRs to Paperclip, or connect IDEs and coding agents over Streamable HTTP `/mcp`.
 
-## Quick Install
+## Quick Setup
 
-### Docker Compose (Recommended)
+### 1. Start the server (Docker Compose)
 
 ```bash
 make bootstrap
 # Edit .env with your GitHub App and OpenClaw gateway credentials
 make doctor
 docker compose up -d --build
+curl -s http://localhost:3000/api/health
 ```
 
-### Google Antigravity Plugin
+### 2. Add a custom PR check (`.jean-ci/pr-checks/security.md`)
 
-```bash
-agy plugin install https://github.com/telegraphic-dev/jean-ci
+```markdown
+# Security Review
+
+## Purpose
+Catch merge-blocking security regressions in the PR diff.
+
+## Review Instructions
+Check changed code for exposed secrets, missing authz/authn checks, injection risk, and path traversal.
+Only fail for blocking issues and cite the changed file path.
+
+## Verdict Criteria
+- **FAIL** if the diff introduces a real security vulnerability or exposes a secret.
+- **PASS** if no blocking security issues are present in the diff.
 ```
 
-### Remote MCP Client (Automatic OAuth 2.1)
+### 3. Configure Coolify auto-deploy (`.jean-ci/deployments.yml`)
 
-```json
-{
-  "mcpServers": {
-    "jean-ci": {
-      "type": "http",
-      "url": "https://jean-ci.example.com/mcp"
-    }
-  }
-}
+```yaml
+deployments:
+  - provider: coolify
+    package: ghcr.io/your-org/your-repo
+    coolify_app: your-coolify-app-uuid
+    environment: production
 ```
 
 ## Architecture
 
 ```text
-GitHub Webhook / GHCR / PR Comment (/review)
-  -> jean-ci (Next.js App + PostgreSQL)
-     -> OpenClaw Gateway / Hermes Runs (PR Checks & Smoke Tests)
-     -> GitHub Checks API & PR Review Comments
-     -> Coolify API (Deployments) & Paperclip (Issue Sync)
-
-Coding Agents / IDEs (Antigravity, Claude, Cursor, VS Code)
-  <-> jean-ci /mcp (Streamable HTTP, OAuth 2.1 / Bearer Token)
+GitHub Events (PR open/sync/ready, /review, GHCR registry_package, workflow_run)
+  -> jean-ci Server (Next.js + PostgreSQL)
+     -> OpenClaw / Hermes (Built-in Code Review, .jean-ci/pr-checks/*.md, .jean-ci/smoke-tests/*.md)
+     -> Coolify API (Buildpack-agnostic container deployments)
+     -> GitHub Checks API, PR Review Comments, /admin, REST API (/api/public/v1/*), /mcp
 ```
 
 ## Documentation Map
 
-- [Quickstart](./quickstart.md) — Local Docker Compose & Node setup, defaults, first custom check, `/review` trigger.
-- [GitHub App Checklist](./github-app-checklist.md) — Required repository permissions, webhook events, and CLI verification.
-- [Prompt Handbook](./prompt-handbook.md) — Custom check schema, production principles, starter prompt library, E2E checks, and agent prompts.
-- [Tool Approvals](./tool-approvals.md) — Hermes approval-aware PR reviews, 30-minute wait window, Restart review, and security boundaries.
-- [MCP Server & Agents](./mcp-and-agents.md) — Streamable HTTP `/mcp`, OAuth 2.1, client configs, MCP extensions, tools, and Google Antigravity plugin.
-- [Public API & Deployments](./api-and-deployments.md) — `/api/public/v1/*`, `local-review`, Coolify auto-deploy, post-deploy smoke tests, and Paperclip sync.
-- [Gateway Security](./gateway-security.md) — Private proxy topology, dedicated tokens, device pairing recovery (`PAIRING_REQUIRED`), and safe rotation.
-- [Troubleshooting](./troubleshooting.md) — Symptom-to-fix matrix for checks, prompts, gateway auth, `/review`, approvals, MCP OAuth, and deploys.
+- [Quickstart](./quickstart.md) — Docker Compose & Node setup, built-in vs. additive defaults, first custom check, and `/review` triggers.
+- [GitHub App Checklist](./github-app-checklist.md) — Required repository permissions, webhook events, env vars, and CLI verification.
+- [Prompt Handbook](./prompt-handbook.md) — Required custom check schema, starter prompt library, Playwright E2E checks, and authoring examples.
+- [Deployments & Public API](./api-and-deployments.md) — Coolify auto-deploy (`.jean-ci/deployments.yml`), post-deployment smoke tests, Paperclip PR sync, REST API (`/api/public/v1/*`), and `local-review`.
+- [Tool Approvals](./tool-approvals.md) — Approval-aware Hermes PR reviews, human-only `/checks/<id>` security boundary, 30-minute wait window, and Restart review.
+- [Gateway Security](./gateway-security.md) — Private proxy topology, dedicated gateway tokens, device pairing recovery (`PAIRING_REQUIRED`), and safe rotation.
+- [MCP & Coding Agents](./mcp-and-agents.md) — Connect Claude, Cursor, VS Code, or Antigravity over Streamable HTTP `/mcp` with OAuth 2.1.
+- [Troubleshooting](./troubleshooting.md) — Symptom-to-fix matrix for checks, prompts, gateway auth, `/review`, approvals, and deploys.

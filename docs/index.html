@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>jean-ci — Open-Source Automated PR Reviews &amp; MCP CI Orchestrator</title>
-  <meta name="description" content="Official documentation for jean-ci: automated GitHub PR reviews, additive repo checks, MCP 2026-07-28 server with OAuth 2.1, Hermes tool approvals, Public REST API, and Coolify auto-deploy." />
+  <title>jean-ci — Automated PR Reviews &amp; Deployments for GitHub</title>
+  <meta name="description" content="Official documentation for jean-ci: self-hosted GitHub App for automated PR reviews, additive repo-specific checks, Coolify auto-deploy from GHCR, post-deployment smoke tests, and REST/MCP APIs." />
   <link rel="canonical" href="https://telegraphic-dev.github.io/jean-ci/" />
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
   <link rel="alternate" type="text/markdown" href="./index.md" title="Markdown version of this page" />
@@ -13,7 +13,7 @@
   <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="jean-ci Documentation" />
-  <meta property="og:description" content="Automated PR reviews, MCP 2026-07-28 server, approval-aware Hermes checks, and registry-driven Coolify deploys for GitHub teams and coding agents." />
+  <meta property="og:description" content="Self-hosted GitHub CI server for automated pull request reviews, additive repo checks, GHCR-to-Coolify deployments, and post-deploy smoke tests." />
   <meta property="og:url" content="https://telegraphic-dev.github.io/jean-ci/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,7 +27,7 @@
     "@type": "SoftwareSourceCode",
     "name": "jean-ci",
     "version": "0.13.0",
-    "description": "Self-hosted GitHub App for automated PR reviews, additive repo checks, MCP 2026-07-28 server with OAuth 2.1, Hermes tool approvals, and Coolify auto-deploy.",
+    "description": "Self-hosted GitHub App for automated PR reviews, additive repo-specific checks, GHCR-to-Coolify deployments, post-deployment smoke tests, and REST/MCP integrations.",
     "codeRepository": "https://github.com/telegraphic-dev/jean-ci",
     "url": "https://telegraphic-dev.github.io/jean-ci/",
     "programmingLanguage": "TypeScript"
@@ -49,10 +49,10 @@
         </a>
         <span class="version-tag">v0.13.0</span>
         <nav class="header-nav" aria-label="Primary">
-          <a href="./quickstart.html">Docs</a>
+          <a href="./quickstart.html">Quickstart</a>
           <a href="./prompt-handbook.html">Prompt Handbook</a>
-          <a href="./mcp-and-agents.html">MCP &amp; Agents</a>
-          <a href="./api-and-deployments.html">API &amp; Deploys</a>
+          <a href="./api-and-deployments.html">Deployments &amp; API</a>
+          <a href="./mcp-and-agents.html">MCP</a>
         </nav>
       </div>
       <div class="header-right">
@@ -94,10 +94,10 @@
         </ul>
       </div>
       <div class="sidebar-group">
-        <p class="sidebar-heading">Agents &amp; Integrations</p>
+        <p class="sidebar-heading">Deployments &amp; API</p>
         <ul class="sidebar-list">
-          <li><a href="./mcp-and-agents.html">MCP Server &amp; Agents</a></li>
-          <li><a href="./api-and-deployments.html">Public API &amp; Deployments</a></li>
+          <li><a href="./api-and-deployments.html">Deployments &amp; Public API</a></li>
+          <li><a href="./mcp-and-agents.html">MCP &amp; Coding Agents</a></li>
         </ul>
       </div>
       <div class="sidebar-group">
@@ -109,7 +109,7 @@
       </div>
     </div>
     <div class="sidebar-agent-box">
-      <p class="sidebar-agent-title">For AI Agents</p>
+      <p class="sidebar-agent-title">Plain-text docs</p>
       <div class="sidebar-agent-links">
         <a href="./llms.txt">llms.txt <span>→</span></a>
         <a href="./llms-full.txt">llms-full.txt <span>→</span></a>
@@ -122,31 +122,28 @@
   <main id="main-content" class="landing-main">
     <section class="landing-hero">
       <div>
-        <div class="landing-eyebrow">OPEN-SOURCE GITHUB CI ORCHESTRATOR</div>
-        <h1>Automated PR reviews built for humans and coding agents.</h1>
+        <div class="landing-eyebrow">SELF-HOSTED GITHUB CI SERVER</div>
+        <h1>Automated PR reviews and deployments for GitHub.</h1>
         <p class="landing-lead">
-          <strong>jean-ci</strong> is a self-hosted GitHub App that runs an always-on LLM code review plus additive repo-specific checks, exposes an OAuth 2.1 <strong>MCP 2026-07-28</strong> server for coding agents, and triggers registry-driven Coolify deploys.
+          <strong>jean-ci</strong> is a self-hosted GitHub App that runs an always-on LLM code review plus repo-specific checks on every pull request, triggers Coolify deployments when GHCR images publish, and verifies live releases with post-deploy smoke tests.
         </p>
         <div class="landing-cta-row">
-          <a class="btn primary" href="./quickstart.html">Get Started →</a>
-          <a class="btn" href="./mcp-and-agents.html">Connect via MCP</a>
-          <button class="btn" type="button" data-copy-md="./index.md">
-            <span class="action-label">Copy Markdown</span>
-          </button>
+          <a class="btn primary" href="./quickstart.html">Quickstart →</a>
+          <a class="btn" href="./prompt-handbook.html">Prompt Handbook</a>
+          <a class="btn" href="./github-app-checklist.html">GitHub App Setup</a>
         </div>
         <div class="landing-agent-strip">
-          <span>Agent-ready docs:</span>
+          <span>Plain-text / agent docs:</span>
           <a href="./llms.txt">llms.txt</a>
           <a href="./llms-full.txt">llms-full.txt</a>
           <a href="./index.md">index.md</a>
-          <a href="./search-index.json">search-index.json</a>
         </div>
       </div>
 
-      <aside class="pr-preview" aria-label="Example GitHub PR Checks output">
+      <aside class="pr-preview" aria-label="Example GitHub Checks output">
         <div class="pr-preview-header">
-          <span class="pr-preview-repo">telegraphic-dev/jean-ci · PR #178</span>
-          <span class="pr-preview-sha">4c01108</span>
+          <span class="pr-preview-repo">your-org/your-repo · PR #42</span>
+          <span class="pr-preview-sha">a1b2c3d</span>
         </div>
         <ul class="pr-check-list">
           <li class="pr-check-row">
@@ -173,48 +170,48 @@
             <div class="pr-check-left">
               <span class="pr-check-dot pass" aria-hidden="true">✓</span>
               <div>
-                <span class="pr-check-name">jean-ci / api-openapi-parity.md</span>
-                <span class="pr-check-sub">.jean-ci/pr-checks/api-openapi-parity.md</span>
+                <span class="pr-check-name">jean-ci / migration-safety.md</span>
+                <span class="pr-check-sub">.jean-ci/pr-checks/migration-safety.md</span>
               </div>
             </div>
             <span class="pr-check-tag">additive</span>
           </li>
           <li class="pr-check-row">
             <div class="pr-check-left">
-              <span class="pr-check-dot info" aria-hidden="true">⚡</span>
+              <span class="pr-check-dot pass" aria-hidden="true">✓</span>
               <div>
-                <span class="pr-check-name">MCP · pr_review.completed</span>
-                <span class="pr-check-sub">Streamable HTTP /mcp · OAuth 2.1</span>
+                <span class="pr-check-name">jean-ci / smoke-test: health</span>
+                <span class="pr-check-sub">.jean-ci/smoke-tests/health.md</span>
               </div>
             </div>
-            <span class="pr-check-tag">agent event</span>
+            <span class="pr-check-tag">post-deploy</span>
           </li>
         </ul>
         <div class="pr-preview-footer">
-          <span>3 checks passed · 0 blocking findings</span>
+          <span>All checks passed · 0 blocking findings</span>
           <span>/review to rerun</span>
         </div>
       </aside>
     </section>
 
-    <section class="landing-section" id="quick-install">
+    <section class="landing-section" id="quick-start">
       <div class="landing-section-head">
         <div>
-          <h2>Start in minutes — self-hosted or connected to your agent</h2>
-          <p class="landing-section-desc">Run jean-ci locally with Docker Compose, install the official Antigravity plugin, or connect any MCP client with automatic OAuth 2.1.</p>
+          <h2>Get running in minutes</h2>
+          <p class="landing-section-desc">Start the server with Docker Compose, add a repo-specific check, map a GHCR package to Coolify, or trigger a rerun from any PR.</p>
         </div>
       </div>
 
       <div class="tabs-container" data-tabs>
-        <div class="tabs-list" role="tablist" aria-label="Setup options">
-          <button class="tab-button" role="tab" aria-selected="true" id="tab-docker" aria-controls="panel-docker" type="button">Docker Compose</button>
-          <button class="tab-button" role="tab" aria-selected="false" id="tab-agy" aria-controls="panel-agy" type="button">Antigravity Plugin</button>
-          <button class="tab-button" role="tab" aria-selected="false" id="tab-mcp" aria-controls="panel-mcp" type="button">MCP Client (OAuth 2.1)</button>
-          <button class="tab-button" role="tab" aria-selected="false" id="tab-llms" aria-controls="panel-llms" type="button">Fetch for LLM Agent</button>
+        <div class="tabs-list" role="tablist" aria-label="Quickstart examples">
+          <button class="tab-button" role="tab" aria-selected="true" id="tab-docker" aria-controls="panel-docker" type="button">1. Start Server</button>
+          <button class="tab-button" role="tab" aria-selected="false" id="tab-check" aria-controls="panel-check" type="button">2. Custom PR Check</button>
+          <button class="tab-button" role="tab" aria-selected="false" id="tab-deploy" aria-controls="panel-deploy" type="button">3. Coolify Auto-Deploy</button>
+          <button class="tab-button" role="tab" aria-selected="false" id="tab-trigger" aria-controls="panel-trigger" type="button">4. Trigger Review</button>
         </div>
 
         <div class="tab-panel" role="tabpanel" id="panel-docker" aria-labelledby="tab-docker">
-          <div class="tab-panel-label">Docker Compose</div>
+          <div class="tab-panel-label">1. Start Server (Docker Compose)</div>
           <div class="code-card">
             <div class="code-toolbar">
               <div class="code-meta">
@@ -231,57 +228,62 @@ curl -s http://localhost:3000/api/health</code></pre>
           </div>
         </div>
 
-        <div class="tab-panel" role="tabpanel" id="panel-agy" aria-labelledby="tab-agy">
-          <div class="tab-panel-label">Google Antigravity Plugin</div>
+        <div class="tab-panel" role="tabpanel" id="panel-check" aria-labelledby="tab-check">
+          <div class="tab-panel-label">2. Custom PR Check (.jean-ci/pr-checks/security.md)</div>
           <div class="code-card">
             <div class="code-toolbar">
               <div class="code-meta">
-                <span class="code-title">Install official Antigravity plugin</span>
-                <span class="code-lang">bash</span>
+                <span class="code-title">.jean-ci/pr-checks/security.md</span>
+                <span class="code-lang">markdown</span>
               </div>
-              <button class="copy-button" type="button" data-copy-target="home-agy">Copy</button>
+              <button class="copy-button" type="button" data-copy-target="home-check">Copy</button>
             </div>
-            <pre><code id="home-agy">agy plugin install https://github.com/telegraphic-dev/jean-ci
-# Then enable jean-ci in Customizations > Installed, set JEAN_CI_URL, and sign in via OAuth 2.1</code></pre>
+            <pre><code id="home-check"># Security Review
+
+## Purpose
+Catch merge-blocking security regressions in the PR diff.
+
+## Review Instructions
+Check changed code for exposed secrets, missing authz/authn checks, injection risk, and path traversal.
+Only fail for blocking issues and cite the changed file path.
+
+## Verdict Criteria
+- **FAIL** if the diff introduces a real security vulnerability or exposes a secret.
+- **PASS** if no blocking security issues are present in the diff.</code></pre>
           </div>
         </div>
 
-        <div class="tab-panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
-          <div class="tab-panel-label">MCP Client (Automatic OAuth 2.1)</div>
+        <div class="tab-panel" role="tabpanel" id="panel-deploy" aria-labelledby="tab-deploy">
+          <div class="tab-panel-label">3. Coolify Auto-Deploy (.jean-ci/deployments.yml)</div>
           <div class="code-card">
             <div class="code-toolbar">
               <div class="code-meta">
-                <span class="code-title">Claude, Cursor, VS Code, or ChatGPT MCP config</span>
-                <span class="code-lang">json</span>
+                <span class="code-title">.jean-ci/deployments.yml</span>
+                <span class="code-lang">yaml</span>
               </div>
-              <button class="copy-button" type="button" data-copy-target="home-mcp">Copy</button>
+              <button class="copy-button" type="button" data-copy-target="home-deploy">Copy</button>
             </div>
-            <pre><code id="home-mcp">{
-  "mcpServers": {
-    "jean-ci": {
-      "type": "http",
-      "url": "https://jean-ci.example.com/mcp"
-    }
-  }
-}</code></pre>
+            <pre><code id="home-deploy">deployments:
+  - provider: coolify
+    package: ghcr.io/your-org/your-repo
+    coolify_app: your-coolify-app-uuid
+    environment: production</code></pre>
           </div>
         </div>
 
-        <div class="tab-panel" role="tabpanel" id="panel-llms" aria-labelledby="tab-llms">
-          <div class="tab-panel-label">Agent-Friendly Docs Endpoints</div>
+        <div class="tab-panel" role="tabpanel" id="panel-trigger" aria-labelledby="tab-trigger">
+          <div class="tab-panel-label">4. Trigger a PR Review</div>
           <div class="code-card">
             <div class="code-toolbar">
               <div class="code-meta">
-                <span class="code-title">Ingest the full jean-ci docs into any coding agent</span>
+                <span class="code-title">Rerun all checks on an open PR</span>
                 <span class="code-lang">bash</span>
               </div>
-              <button class="copy-button" type="button" data-copy-target="home-llms">Copy</button>
+              <button class="copy-button" type="button" data-copy-target="home-trigger">Copy</button>
             </div>
-            <pre><code id="home-llms"># Compact index (llmstxt.org standard)
-curl -sL https://telegraphic-dev.github.io/jean-ci/llms.txt
-
-# Single-request full Markdown bundle
-curl -sL https://telegraphic-dev.github.io/jean-ci/llms-full.txt</code></pre>
+            <pre><code id="home-trigger"># Reviews run automatically on PR open, synchronize, and ready-for-review.
+# Force a rerun anytime with a PR comment:
+gh pr comment &lt;pr-number&gt; --body "/review"</code></pre>
           </div>
         </div>
       </div>
@@ -290,32 +292,32 @@ curl -sL https://telegraphic-dev.github.io/jean-ci/llms-full.txt</code></pre>
     <section class="landing-section" id="architecture">
       <div class="landing-section-head">
         <div>
-          <h2>How jean-ci fits into your workflow</h2>
-          <p class="landing-section-desc">Clear separation between deterministic webhook orchestration, reviewer execution, human-gated tool approvals, and coding-agent MCP visibility.</p>
+          <h2>How jean-ci works</h2>
+          <p class="landing-section-desc">Webhook-driven PR reviews and container deployments with clear defaults and zero buildpack lock-in.</p>
         </div>
       </div>
 
       <div class="arch-diagram">
         <div class="arch-flow">
           <div class="arch-node">
-            <div class="arch-step-label">01 · Triggers</div>
-            <h3>GitHub &amp; GHCR Events</h3>
-            <p>PR open/sync/ready, <code>/review</code> comments, <code>registry_package</code> publishes, and <code>POST /api/public/v1/local-review</code>.</p>
+            <div class="arch-step-label">01 · GitHub Events</div>
+            <h3>PRs &amp; GHCR Publishes</h3>
+            <p>Reacts to PR open/sync/ready, <code>/review</code> comments, and GHCR <code>registry_package</code> or <code>workflow_run</code> builds.</p>
           </div>
           <div class="arch-node highlight">
-            <div class="arch-step-label">02 · Orchestrator</div>
+            <div class="arch-step-label">02 · CI Orchestrator</div>
             <h3>jean-ci Server</h3>
-            <p>Validates <code>.jean-ci/pr-checks/*.md</code>, loads prompts from git, tracks durable runs in PostgreSQL, and serves <code>/mcp</code>.</p>
+            <p>Loads the global prompt plus <code>.jean-ci/pr-checks/*.md</code> and <code>.jean-ci/deployments.yml</code> from git and tracks runs in PostgreSQL.</p>
           </div>
           <div class="arch-node">
-            <div class="arch-step-label">03 · Reviewers</div>
-            <h3>OpenClaw / Hermes</h3>
-            <p>Runs built-in Code Review + additive checks. Pauses safely on native tool approvals for human admin <strong>Approve once</strong>.</p>
+            <div class="arch-step-label">03 · Review &amp; Deploy</div>
+            <h3>OpenClaw &amp; Coolify</h3>
+            <p>Executes PR checks and post-deploy smoke tests via OpenClaw / Hermes, and triggers Coolify deployments on new container images.</p>
           </div>
           <div class="arch-node">
-            <div class="arch-step-label">04 · Outputs</div>
-            <h3>Checks, Deploys &amp; MCP</h3>
-            <p>Publishes GitHub Checks, triggers Coolify deploys + smoke tests, syncs Paperclip, and streams MCP Events to agents.</p>
+            <div class="arch-step-label">04 · GitHub Status</div>
+            <h3>Checks &amp; Visibility</h3>
+            <p>Publishes nested GitHub Checks (✅/❌), PR review comments, and live status in <code>/admin</code>, the REST API, and <code>/mcp</code>.</p>
           </div>
         </div>
       </div>
@@ -324,8 +326,8 @@ curl -sL https://telegraphic-dev.github.io/jean-ci/llms-full.txt</code></pre>
     <section class="landing-section" id="capabilities">
       <div class="landing-section-head">
         <div>
-          <h2>Core capabilities</h2>
-          <p class="landing-section-desc">Built around explicit contracts: always-on baseline reviews, additive repository prompts, and zero hidden approval bypasses.</p>
+          <h2>What jean-ci does</h2>
+          <p class="landing-section-desc">Built around explicit contracts: always-on baseline reviews, additive repository prompts, and buildpack-agnostic deployments.</p>
         </div>
       </div>
 
@@ -333,70 +335,41 @@ curl -sL https://telegraphic-dev.github.io/jean-ci/llms-full.txt</code></pre>
         <article class="feature-item">
           <div class="feature-kicker">PR REVIEWS</div>
           <h3>Always-on built-in review</h3>
-          <p><code>jean-ci / Code Review</code> runs on every PR in review-enabled repos and posts the visible review comment, even before you add repo config.</p>
+          <p><code>jean-ci / Code Review</code> runs on every PR in review-enabled repos and posts the visible PR review comment, even before you add any repo config.</p>
         </article>
         <article class="feature-item">
-          <div class="feature-kicker">REPO PROMPTS</div>
-          <h3>Additive custom checks</h3>
-          <p>Add structured markdown prompts in <code>.jean-ci/pr-checks/*.md</code> for security, migrations, or docs. Malformed prompts fail fast without breaking baseline review.</p>
-        </article>
-        <article class="feature-item">
-          <div class="feature-kicker">MCP 2026-07-28</div>
-          <h3>First-class agent protocol</h3>
-          <p>Streamable HTTP <code>/mcp</code> with automatic OAuth 2.1 (PKCE, DCR, CIMD), MCP Apps UI, MCP Tasks, Skills over MCP, and poll/webhook MCP Events.</p>
-        </article>
-        <article class="feature-item">
-          <div class="feature-kicker">TOOL APPROVALS</div>
-          <h3>Human-in-the-loop Hermes</h3>
-          <p>When a reviewer tool needs permission, the check pauses and links a GitHub admin to <code>/checks/&lt;id&gt;</code> for one-shot <strong>Approve once</strong> or <strong>Deny</strong>.</p>
-        </article>
-        <article class="feature-item">
-          <div class="feature-kicker">PUBLIC REST API</div>
-          <h3>Pre-push local reviews</h3>
-          <p>Token-protected <code>/api/public/v1/*</code> endpoints with OpenAPI 3 spec and <code>POST /api/public/v1/local-review</code> to test uncommitted diffs locally.</p>
+          <div class="feature-kicker">CUSTOM CHECKS</div>
+          <h3>Additive repo-specific checks</h3>
+          <p>Commit structured markdown prompts to <code>.jean-ci/pr-checks/*.md</code> for security, migrations, or docs. Malformed prompts fail fast without breaking baseline review.</p>
         </article>
         <article class="feature-item">
           <div class="feature-kicker">DEPLOYMENTS</div>
-          <h3>Coolify &amp; smoke tests</h3>
-          <p>Map GHCR images in <code>.jean-ci/deployments.yml</code> to Coolify app UUIDs, then verify live releases with <code>.jean-ci/smoke-tests/*.md</code>.</p>
+          <h3>GHCR-to-Coolify auto-deploy</h3>
+          <p>GitHub Actions builds and pushes to GHCR; <code>jean-ci</code> maps packages in <code>.jean-ci/deployments.yml</code> to Coolify app UUIDs and triggers deployment automatically.</p>
         </article>
-      </div>
-    </section>
-
-    <section class="landing-section" id="agent-docs">
-      <div class="agent-panel">
-        <div>
-          <div class="feature-kicker">AGENT-FRIENDLY DOCUMENTATION</div>
-          <h3>Zero-friction context for coding agents</h3>
-          <p>Every page on this site ships clean semantic HTML (zero JavaScript required to read), JSON-LD metadata, a 1-to-1 raw Markdown twin (<code>.md</code>), and root <code>llms.txt</code> manifests so agents never have to scrape navigation chrome.</p>
-          <a class="btn" href="./mcp-and-agents.html">Explore MCP &amp; Agent Docs →</a>
-        </div>
-        <div class="endpoint-list">
-          <a class="endpoint-row" href="./llms.txt">
-            <span class="endpoint-path">/llms.txt</span>
-            <span class="endpoint-desc">Structured llmstxt.org site index</span>
-          </a>
-          <a class="endpoint-row" href="./llms-full.txt">
-            <span class="endpoint-path">/llms-full.txt</span>
-            <span class="endpoint-desc">Single-fetch complete Markdown docs</span>
-          </a>
-          <a class="endpoint-row" href="./search-index.json">
-            <span class="endpoint-path">/search-index.json</span>
-            <span class="endpoint-desc">Structured JSON headings &amp; anchors</span>
-          </a>
-          <a class="endpoint-row" href="./mcp-and-agents.md">
-            <span class="endpoint-path">/*.md</span>
-            <span class="endpoint-desc">Clean Markdown twin for every HTML page</span>
-          </a>
-        </div>
+        <article class="feature-item">
+          <div class="feature-kicker">SMOKE TESTS</div>
+          <h3>Post-deployment verification</h3>
+          <p>Add markdown tests under <code>.jean-ci/smoke-tests/*.md</code> (including Playwright browser checks) to verify live releases and report GitHub Checks on the deployed commit.</p>
+        </article>
+        <article class="feature-item">
+          <div class="feature-kicker">OPERATIONS</div>
+          <h3>Admin UI &amp; tool approvals</h3>
+          <p>Configure repos, edit the global default prompt, inspect webhook deliveries in <code>/admin</code>, and handle one-shot human <strong>Approve once</strong> / <strong>Deny</strong> tool decisions at <code>/checks/&lt;id&gt;</code>.</p>
+        </article>
+        <article class="feature-item">
+          <div class="feature-kicker">INTEGRATIONS</div>
+          <h3>REST API, local reviews &amp; MCP</h3>
+          <p>Query checks and pipelines via <code>/api/public/v1/*</code>, test uncommitted diffs with <code>local-review</code>, sync merged PRs to Paperclip, or connect coding agents over <code>/mcp</code>.</p>
+        </article>
       </div>
     </section>
 
     <section class="landing-section" id="docs-directory">
       <div class="landing-section-head">
         <div>
-          <h2>Documentation directory</h2>
-          <p class="landing-section-desc">Jump straight to the guide that matches what you are setting up or debugging.</p>
+          <h2>Documentation</h2>
+          <p class="landing-section-desc">Jump straight to the guide for the task you are working on.</p>
         </div>
       </div>
 
@@ -408,49 +381,49 @@ curl -sL https://telegraphic-dev.github.io/jean-ci/llms-full.txt</code></pre>
         </a>
         <a class="doc-card" href="./github-app-checklist.html">
           <h3>GitHub App Checklist</h3>
-          <p>Exact repository permissions, webhook event subscriptions, env vars, and CLI install checks.</p>
+          <p>Required repository permissions, webhook event subscriptions, env vars, and CLI installation checks.</p>
           <span class="doc-card-link">Read checklist →</span>
         </a>
         <a class="doc-card" href="./prompt-handbook.html">
           <h3>Prompt Handbook</h3>
-          <p>Required prompt schema, starter prompt library, Playwright E2E checks, and copy-paste agent prompts.</p>
+          <p>Structured prompt schema, starter prompt library, Playwright E2E checks, and authoring examples.</p>
           <span class="doc-card-link">Read handbook →</span>
+        </a>
+        <a class="doc-card" href="./api-and-deployments.html">
+          <h3>Deployments &amp; Public API</h3>
+          <p>Coolify auto-deploy config, post-deployment smoke tests, Paperclip PR sync, REST API, and local-review diffs.</p>
+          <span class="doc-card-link">Read guide →</span>
         </a>
         <a class="doc-card" href="./tool-approvals.html">
           <h3>Tool Approvals</h3>
-          <p>Approval-aware Hermes runs, human-only /checks/&lt;id&gt; controls, 30-min wait window, and Restart review.</p>
+          <p>Approval-aware Hermes reviews, human-only /checks/&lt;id&gt; controls, 30-min wait window, and Restart review.</p>
           <span class="doc-card-link">Read guide →</span>
-        </a>
-        <a class="doc-card" href="./mcp-and-agents.html">
-          <h3>MCP Server &amp; Agents</h3>
-          <p>Streamable HTTP /mcp, automatic OAuth 2.1, MCP extensions, tools reference, and Antigravity plugin.</p>
-          <span class="doc-card-link">Read MCP docs →</span>
-        </a>
-        <a class="doc-card" href="./api-and-deployments.html">
-          <h3>Public API &amp; Deployments</h3>
-          <p>REST API /api/public/v1/*, local-review diffs, Coolify auto-deploy, smoke tests, and Paperclip sync.</p>
-          <span class="doc-card-link">Read reference →</span>
         </a>
         <a class="doc-card" href="./gateway-security.html">
           <h3>Gateway Security</h3>
-          <p>Private proxy layout, dedicated gateway identities, PAIRING_REQUIRED device recovery, and rotation.</p>
+          <p>Private proxy layout, dedicated gateway tokens, PAIRING_REQUIRED device recovery, and rotation.</p>
           <span class="doc-card-link">Read security guide →</span>
+        </a>
+        <a class="doc-card" href="./mcp-and-agents.html">
+          <h3>MCP &amp; Coding Agents</h3>
+          <p>Connect Claude, Cursor, VS Code, or Antigravity to your server over Streamable HTTP /mcp with OAuth 2.1.</p>
+          <span class="doc-card-link">Read integration guide →</span>
         </a>
         <a class="doc-card" href="./troubleshooting.html">
           <h3>Troubleshooting</h3>
-          <p>Symptom-to-fix table for missing checks, prompt errors, gateway pairing, /review, MCP, and deploys.</p>
+          <p>Symptom-to-fix table for missing checks, prompt errors, gateway pairing, /review, approvals, and deploys.</p>
           <span class="doc-card-link">Read troubleshooting →</span>
         </a>
       </div>
     </section>
 
     <footer class="page-footer">
-      <span>jean-ci v0.13.0 · Open-source GitHub PR review &amp; CI orchestrator</span>
+      <span>jean-ci v0.13.0 · Self-hosted GitHub PR review &amp; deployment orchestrator</span>
       <div class="footer-links">
         <a href="https://github.com/telegraphic-dev/jean-ci" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="./llms.txt">llms.txt</a>
         <a href="./llms-full.txt">llms-full.txt</a>
-        <a href="./sitemap.xml">sitemap.xml</a>
+        <a href="./index.md">Markdown</a>
         <a href="https://github.com/telegraphic-dev/jean-ci/blob/main/docs/index.html" target="_blank" rel="noopener noreferrer">Edit this page</a>
       </div>
     </footer>
