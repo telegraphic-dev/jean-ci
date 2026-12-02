@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Machine-readable site & agent indexes
+Sitemap: https://telegraphic-dev.github.io/jean-ci/sitemap.xml
+# LLMs index: https://telegraphic-dev.github.io/jean-ci/llms.txt
+# Full LLM bundle: https://telegraphic-dev.github.io/jean-ci/llms-full.txt

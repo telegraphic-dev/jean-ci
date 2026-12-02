@@ -1,0 +1,853 @@
+# jean-ci — Full Documentation (llms-full.txt)
+
+> Canonical docs URL: https://telegraphic-dev.github.io/jean-ci/
+> Repository: https://github.com/telegraphic-dev/jean-ci
+> Version: 0.13.0
+
+This file concatenates all primary jean-ci Markdown documentation pages for single-request ingestion by LLMs and coding agents.
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/index.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/
+SECTION: Getting Started
+================================================================================
+
+# jean-ci Documentation
+
+> Automated pull request reviews, Model Context Protocol (`2026-07-28`) server, approval-aware Hermes checks, and GHCR-to-Coolify deployments for GitHub repositories and coding agents.
+
+- **Repository**: https://github.com/telegraphic-dev/jean-ci
+- **Docs site**: https://telegraphic-dev.github.io/jean-ci/
+- **Version**: `0.13.0`
+- **Agent index**: [`llms.txt`](./llms.txt) · [`llms-full.txt`](./llms-full.txt)
+
+## Overview
+
+`jean-ci` is a self-hosted GitHub App and webhook orchestrator built for teams and AI coding agents:
+
+1. **Always-on Built-in PR Review** — Every PR in a review-enabled repository receives the baseline `jean-ci / Code Review` GitHub Check and a visible PR review comment.
+2. **Additive Custom Checks** — Commit structured markdown prompts to `.jean-ci/pr-checks/*.md` for domain-specific rules (security, migration safety, tests & docs, OpenAPI parity). Custom checks never disable or replace the built-in review.
+3. **Approval-Aware Hermes Reviews** — When a reviewer tool needs permission to inspect surrounding code or execute a command, the check stays in progress and links a GitHub admin to `/checks/<id>` for one-shot **Approve once** / **Deny**.
+4. **MCP Server (`2026-07-28`) & Antigravity Plugin** — Streamable HTTP MCP server at `/mcp` with automatic OAuth 2.1 (PKCE, DCR, CIMD), MCP Apps UI, MCP Tasks, Skills over MCP, and MCP Events (`pr_review.completed`, `pr_review.check_completed`, `pr_review.approval_required`).
+5. **Public REST API & Local Diff Reviews** — Token-protected `/api/public/v1/*` endpoints with OpenAPI spec at `/api/public/openapi.json` and pre-push local review via `POST /api/public/v1/local-review`.
+6. **Registry-Driven Coolify Deployments & Smoke Tests** — React to GHCR `registry_package` events (and `workflow_run` fallbacks) via `.jean-ci/deployments.yml` (or legacy `.jean-ci/coolify.yml`), then run post-deployment smoke tests from `.jean-ci/smoke-tests/*.md`.
+
+## Quick Install
+
+### Docker Compose (Recommended)
+
+```bash
+make bootstrap
+# Edit .env with your GitHub App and OpenClaw gateway credentials
+make doctor
+docker compose up -d --build
+```
+
+### Google Antigravity Plugin
+
+```bash
+agy plugin install https://github.com/telegraphic-dev/jean-ci
+```
+
+### Remote MCP Client (Automatic OAuth 2.1)
+
+```json
+{
+  "mcpServers": {
+    "jean-ci": {
+      "type": "http",
+      "url": "https://jean-ci.example.com/mcp"
+    }
+  }
+}
+```
+
+## Architecture
+
+```text
+GitHub Webhook / GHCR / PR Comment (/review)
+  -> jean-ci (Next.js App + PostgreSQL)
+     -> OpenClaw Gateway / Hermes Runs (PR Checks & Smoke Tests)
+     -> GitHub Checks API & PR Review Comments
+     -> Coolify API (Deployments) & Paperclip (Issue Sync)
+
+Coding Agents / IDEs (Antigravity, Claude, Cursor, VS Code)
+  <-> jean-ci /mcp (Streamable HTTP, OAuth 2.1 / Bearer Token)
+```
+
+## Documentation Map
+
+- [Quickstart](./quickstart.md) — Local Docker Compose & Node setup, defaults, first custom check, `/review` trigger.
+- [GitHub App Checklist](./github-app-checklist.md) — Required repository permissions, webhook events, and CLI verification.
+- [Prompt Handbook](./prompt-handbook.md) — Custom check schema, production principles, starter prompt library, E2E checks, and agent prompts.
+- [Tool Approvals](./tool-approvals.md) — Hermes approval-aware PR reviews, 30-minute wait window, Restart review, and security boundaries.
+- [MCP Server & Agents](./mcp-and-agents.md) — Streamable HTTP `/mcp`, OAuth 2.1, client configs, MCP extensions, tools, and Google Antigravity plugin.
+- [Public API & Deployments](./api-and-deployments.md) — `/api/public/v1/*`, `local-review`, Coolify auto-deploy, post-deploy smoke tests, and Paperclip sync.
+- [Gateway Security](./gateway-security.md) — Private proxy topology, dedicated tokens, device pairing recovery (`PAIRING_REQUIRED`), and safe rotation.
+- [Troubleshooting](./troubleshooting.md) — Symptom-to-fix matrix for checks, prompts, gateway auth, `/review`, approvals, MCP OAuth, and deploys.
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/quickstart.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/quickstart.html
+SECTION: Getting Started
+================================================================================
+
+# Quickstart
+
+Get from zero to your first automated `jean-ci` pull request review in under 10 minutes.
+
+## 1. Start jean-ci
+
+### Option A: Docker Compose (Recommended)
+
+The stock easy-setup flow requires only Bash and Docker Compose. It starts `app` on `http://localhost:3000` and an internal `postgres` service.
+
+```bash
+make bootstrap
+# Edit .env and replace required GitHub App + OpenClaw placeholders
+make doctor
+docker compose up -d --build
+```
+
+`make bootstrap` creates `.env`, generates local secrets, and syncs a URL-encoded `DATABASE_URL` from `POSTGRES_*`. `make doctor` verifies Docker/Compose and fails until placeholder GitHub/OpenClaw values are replaced with real credentials.
+
+### Option B: Local Node.js
+
+```bash
+cp .env.example .env
+npm ci
+npm run build
+npm run start
+```
+
+### Verify Health
+
+```bash
+curl -s http://localhost:3000/api/health
+```
+
+Expected response:
+
+```json
+{"ok":true}
+```
+
+## 2. Understand Default vs. Additive Checks
+
+- **Always-on default review**: As soon as PR review is enabled for a repository, `jean-ci / Code Review` runs automatically — even if no `.jean-ci/pr-checks/` directory exists. It also posts the visible PR review comment.
+- **Additive custom checks**: Files in `.jean-ci/pr-checks/*.md` add extra GitHub Checks. They **never** disable, hide, or replace the built-in `Code Review`.
+- **Fail-fast validation**: Custom prompts are validated structurally before hitting the LLM so malformed prompts fail fast with an actionable error while the built-in review keeps running.
+
+## 3. Add Your First Custom Check
+
+Create `.jean-ci/pr-checks/security.md` in your repository:
+
+```bash
+mkdir -p .jean-ci/pr-checks
+cat > .jean-ci/pr-checks/security.md <<'EOF'
+# Security Review
+
+## Purpose
+Catch merge-blocking security regressions before they land.
+
+## Review Instructions
+Review the PR diff for exposed secrets, missing authorization checks, unsafe input handling, injection risk, path traversal, and broken trust boundaries.
+Reference the changed code paths when you find a blocking issue.
+Only fail for real merge-blocking problems.
+
+## Verdict Criteria
+- **FAIL** when the diff introduces a real vulnerability, exposes secrets, or removes a required authorization or validation guard.
+- **PASS** when no merge-blocking security issues are present in the diff.
+EOF
+```
+
+Commit and push the prompt on your PR branch:
+
+```bash
+git add .jean-ci/pr-checks/security.md
+git commit -m "chore: add jean-ci security review"
+```
+
+## 4. Trigger and Verify a Review
+
+`jean-ci` runs automatically on PR `opened`, `reopened`, `synchronize`, `ready_for_review`, and explicit `/review` issue comments.
+
+```bash
+gh pr comment <pr-number> --body "/review"
+```
+
+Expected GitHub PR output:
+
+- `jean-ci / Code Review` check (always-on baseline)
+- `jean-ci / security.md` check (additive repo check)
+- A visible PR review comment posted by the built-in Code Review
+
+## 5. Copy-Paste Agent Setup Prompt
+
+Paste this prompt into OpenClaw, Antigravity, Claude Code, or Cursor to bootstrap `jean-ci` checks in a repository:
+
+```text
+Set up jean-ci PR reviews in this repository.
+
+Requirements:
+- Keep the built-in default `jean-ci / Code Review` enabled and untouched.
+- Add one additive custom check at `.jean-ci/pr-checks/security.md`.
+- Use the structured jean-ci prompt format with `# Title`, `## Purpose`, `## Review Instructions`, and `## Verdict Criteria` (explicit PASS and FAIL conditions).
+- Make the custom check fail only for merge-blocking security issues.
+- Commit the changes on a fresh branch and open a PR.
+- In the PR summary, state that `.jean-ci/pr-checks/*` is additive and does not replace the built-in review.
+```
+
+## Next Steps
+
+- Verify permissions in the [GitHub App Checklist](./github-app-checklist.md)
+- Write sharp rules with the [Prompt Handbook](./prompt-handbook.md)
+- Connect coding agents via the [MCP Server & Agents Guide](./mcp-and-agents.md)
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/github-app-checklist.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/github-app-checklist.html
+SECTION: Getting Started
+================================================================================
+
+# GitHub App Checklist
+
+When PR checks do not appear or `/review` comments are ignored, the root cause is almost always missing GitHub App permissions, missing webhook subscriptions, or installation scope. Use this checklist to verify your setup.
+
+## Required Repository Permissions
+
+| Permission | Access Level | Why jean-ci Needs It |
+| --- | --- | --- |
+| **Actions** | Read | Receive successful `workflow_run` completions and verify GHCR packages after builds finish. |
+| **Checks** | Read & write | Create and update GitHub Check runs for built-in reviews, custom checks, and smoke tests. |
+| **Contents** | Read | Fetch `.jean-ci/pr-checks/*.md`, `.jean-ci/smoke-tests/*.md`, and `.jean-ci/deployments.yml` (or `coolify.yml`). |
+| **Pull requests** | Read & write | Read PR metadata/diffs, post PR reviews, and post Hermes approval-needed PR comments. |
+| **Packages** | Read | Verify that a build workflow published the expected GHCR `sha-<commit>` container image. |
+| **Metadata** | Read | Repository identity, installation scope, and basic repo metadata. |
+
+## Required Webhook Events
+
+Subscribe your GitHub App to these events:
+
+```text
+pull_request
+pull_request_review
+pull_request_review_comment
+issue_comment
+check_suite
+installation
+installation_repositories
+registry_package
+workflow_run
+```
+
+> **Common pitfall**: If `issue_comment` is missing, `/review` comments will silently do nothing. If `registry_package` and `workflow_run` are missing, Coolify auto-deploy will appear inactive even while PR reviews work normally.
+
+## Required Environment Variables
+
+```bash
+# GitHub App
+GITHUB_APP_ID=your_app_id
+GITHUB_WEBHOOK_SECRET=your_webhook_secret
+# Default Docker Compose setup expects the private key inline as base64
+GITHUB_APP_PRIVATE_KEY_B64=base64_encoded_private_key
+
+# GitHub OAuth (Admin Dashboard + MCP OAuth 2.1 sign-in)
+GITHUB_CLIENT_ID=your_oauth_client_id
+GITHUB_CLIENT_SECRET=your_oauth_client_secret
+ADMIN_GITHUB_ID=your_github_user_id
+SESSION_SECRET=replace-with-long-random-secret # at least 32 characters
+
+# Public URL (exact externally visible origin)
+BASE_URL=https://jean-ci.example.com
+NEXT_PUBLIC_BASE_URL=https://jean-ci.example.com
+```
+
+## Verify Installation from CLI
+
+Check GitHub App identity and webhook deliveries before debugging prompts:
+
+```bash
+gh api /app
+```
+
+Manual verification checklist:
+
+- The GitHub App is installed on the target repository (not just the org with "selected repositories" excluding the repo).
+- Every permission in the table above matches your App settings and was accepted on the installation.
+- Webhook deliveries in **GitHub App → Advanced → Recent Deliveries** return HTTP `200` from your `BASE_URL/webhook` (or `/api/github/webhook`) endpoint.
+- PR reviews are toggled **enabled** for the repository in the `/admin` dashboard.
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/prompt-handbook.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/prompt-handbook.html
+SECTION: PR Reviews
+================================================================================
+
+# Prompt Handbook
+
+Write custom `.jean-ci/pr-checks/*.md` checks that stay narrow, deterministic, and easy to trust across every PR.
+
+## Required Prompt Schema
+
+Every custom check file in `.jean-ci/pr-checks/*.md` must include a top-level title, `## Purpose`, `## Review Instructions`, and `## Verdict Criteria` with explicit **PASS** and **FAIL** conditions:
+
+```markdown
+# Prompt Title
+
+## Purpose
+One short paragraph explaining what this check protects.
+
+## Review Instructions
+Concrete things to inspect in the PR diff.
+Tell the reviewer what counts as a merge-blocking issue and to reference changed file paths.
+
+## Verdict Criteria
+- **FAIL** when ...
+- **PASS** when ...
+```
+
+Malformed custom prompts fail fast with a validation error instead of producing ambiguous LLM verdicts. The always-on built-in `jean-ci / Code Review` continues running independently.
+
+## Production Principles
+
+1. **One concern per prompt** — Focus each file on a single domain such as `security`, `migration-safety`, `api-openapi-parity`, or `tests-and-docs`. Do not re-describe "review the whole PR"; the built-in review already does that.
+2. **Fail only for merge blockers** — Failing on style nits or optional cleanups trains engineers to ignore checks.
+3. **Ground findings in changed paths** — Instruct the reviewer to cite concrete files and lines in the PR diff.
+4. **State PASS and FAIL explicitly** — Crisp binary criteria prevent flaky or verbose verdicts.
+
+## Starter Prompt Library
+
+Ready-to-copy starter prompts (also stored in `docs/prompt-library/`):
+
+### `.jean-ci/pr-checks/security.md`
+
+```markdown
+# Security Review
+
+## Purpose
+Catch merge-blocking security regressions in the PR diff.
+
+## Review Instructions
+Check the changed code for:
+- exposed secrets or credentials
+- missing authz/authn checks
+- unsafe input handling
+- XSS, SSRF, SQL injection, command injection, path traversal
+- unsafe deserialization or insecure redirects
+
+Call out only blocking issues. Reference the relevant code path or file when possible.
+
+## Verdict Criteria
+- **FAIL** if the diff introduces a real security vulnerability or exposes a secret.
+- **PASS** if no blocking security issues are present in the diff.
+```
+
+### `.jean-ci/pr-checks/migration-safety.md`
+
+```markdown
+# Migration Safety
+
+## Purpose
+Catch rollout risks for changes that alter persistent data, contracts, or deploy sequencing.
+
+## Review Instructions
+Review the diff for:
+- schema or data model changes
+- renamed/removed config keys or environment variables
+- API contract changes that need compatibility planning
+- deploy ordering problems or missing backfill/migration steps
+
+Fail only when the change is unsafe to merge without an explicit migration path.
+
+## Verdict Criteria
+- **FAIL** if the PR introduces a breaking migration or rollout hazard without a safe plan.
+- **PASS** if no migration risk exists, or the migration path is explicit and safe.
+```
+
+### `.jean-ci/pr-checks/tests-and-docs.md`
+
+```markdown
+# Tests and Docs Coverage
+
+## Purpose
+Ensure behavior-changing PRs ship with enough validation and user-facing documentation.
+
+## Review Instructions
+Review the diff for feature or behavior changes and check whether the PR includes:
+- test coverage for the changed behavior, or a clear reason why tests are not applicable
+- documentation or README updates when setup, usage, or operator workflows changed
+- migration notes when rollout steps are required
+
+Do not fail for tiny refactors that do not change behavior.
+
+## Verdict Criteria
+- **FAIL** if the PR changes user-visible or operator-visible behavior without required tests or docs.
+- **PASS** if tests/docs are sufficient for the scope of the change.
+```
+
+## Browser-Based E2E Checks
+
+Set `OPENCLAW_USE_RESPONSES=true` to route reviews through `/v1/responses` (full agent with tools) instead of `/v1/chat/completions`. Requires `gateway.http.endpoints.responses.enabled: true` on the OpenClaw gateway.
+
+```markdown
+# E2E Dashboard Check
+
+## Purpose
+Verify the deployed dashboard renders cleanly in Chromium via Playwright CLI.
+
+## Review Instructions
+Use the `exec` tool to run:
+`npx playwright screenshot --browser chromium 'https://your-app.com' /tmp/screenshot.png`
+Verify exit code 0 and optionally verify key page content.
+
+## Verdict Criteria
+- **FAIL** if the Playwright command exits non-zero or the page fails to render.
+- **PASS** if the screenshot succeeds and expected content loads.
+```
+
+## Copy-Paste Agent Authoring Prompts
+
+### Ask an agent to add a migration-safety check
+
+```text
+Add a jean-ci custom PR review check to this repository.
+
+Requirements:
+- Do not change or disable the built-in default `jean-ci / Code Review`.
+- Add a new additive file at `.jean-ci/pr-checks/migration-safety.md`.
+- Use the standard jean-ci prompt structure with `# Title`, `## Purpose`, `## Review Instructions`, and `## Verdict Criteria`.
+- Scope the prompt to schema, data migration, rollout sequencing, backfill safety, and rollback safety.
+- Fail only for merge-blocking migration risks.
+- Commit the change and include a short PR note that custom checks are additive to the default review.
+```
+
+### Ask an agent to add tests-and-docs coverage
+
+```text
+Add an additive jean-ci PR check at `.jean-ci/pr-checks/tests-and-docs.md`.
+
+Rules:
+- Keep the built-in `jean-ci / Code Review` as the always-on default review.
+- Check for missing tests or missing user-facing docs only when genuinely required by the diff.
+- Do not fail for small internal refactors that do not change behavior.
+- Use the structured jean-ci prompt format and open a PR on a fresh branch.
+```
+
+## Validating Checks Locally Before Pushing
+
+If you have the [MCP Server](./mcp-and-agents.md) or [Public REST API](./api-and-deployments.md) connected, validate prompt syntax via `list_pr_check_definitions` and test against your local git diff via `run_local_review` (or `POST /api/public/v1/local-review`).
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/tool-approvals.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/tool-approvals.html
+SECTION: PR Reviews
+================================================================================
+
+# Tool Approvals During PR Reviews
+
+When Hermes needs permission to inspect surrounding code or execute a tool during a PR review, `jean-ci` pauses the live run cleanly instead of bypassing approvals or failing blindly.
+
+> For the full protocol specification, private browser API contracts, portable catalog projection details, and qualification test suites, see the deep reference: [`review-tool-approvals.md`](./review-tool-approvals.md).
+
+## How Approval-Aware Reviews Work
+
+1. **Check stays in progress** — When Hermes raises a native `pending_controls` tool request, the GitHub Check remains **in progress**.
+2. **Deduplicated PR comment** — `jean-ci` posts a single deduplicated PR comment linking directly to the authenticated `/checks/<id>` detail page. The comment contains only the link, reviewed SHA, and waiting status — never the tool command or arguments.
+3. **Human admin decision** — An authenticated GitHub administrator (`ADMIN_GITHUB_ID`) opens `/checks/<id>`, inspects the exact command/reason (and edit payload, if any), and selects **Approve once** or **Deny**.
+4. **Live run resumes** — **Approve once** resumes the exact same live Hermes run (not a new review). No session-wide or permanent "always approve" bypass is granted.
+5. **Bounded 30-minute wait window** — Approval wait time is excluded from the 9-minute execution budget for up to 30 minutes (`approvals.timeout: 1800`) per prompt/generation.
+6. **Clean incomplete outcome on deny/expiry** — A denied, expired, or unconfirmed tool request marks execution incomplete rather than producing a speculative `PASS` or a spurious `REQUEST_CHANGES`. Earlier concrete blocking findings are preserved.
+
+## Security Boundary (Human-Only Approval)
+
+- Tool approval decisions (`POST /api/checks/{id}/approval`) require an authenticated **GitHub admin browser session cookie**, exact `Origin` matching `BASE_URL`, and JSON payload validation.
+- **Intentionally NOT exposed over MCP or the public bearer-token API.** Over MCP, `get_review_check` returns only a safe read-only indicator (`approvalStatus.waitingForApproval: true`) and the `/checks/<id>` URL for a human administrator to open.
+- Repository-scoped "Always approve" is intentionally disabled until a native authenticated full-invocation identity contract exists.
+
+## Restarting an Expired Review
+
+After a tool approval expires, an administrator can click **Restart review** (`POST /api/checks/{id}/restart`) on `/checks/<id>`:
+
+- Verifies every original native run is terminal, the repository is enabled, and the PR is still open at the exact reviewed head SHA.
+- Atomically reserves one new check run across concurrent clicks/retries without mutating the completed original.
+- The new run still requires its own fresh tool approval if needed.
+
+## Configuration Prerequisites
+
+```bash
+# Require Hermes Runs transport (fail closed if unavailable)
+OPENCLAW_USE_WEBSOCKET=false
+OPENCLAW_USE_RUNS=true
+OPENCLAW_GATEWAY_URL=https://openclaw.internal.example.com/p/jean
+OPENCLAW_GATEWAY_TOKEN=replace-with-gateway-token
+
+# Required strong admin auth (SESSION_SECRET must be >= 32 chars) + exact public origin
+ADMIN_GITHUB_ID=your_github_user_id
+SESSION_SECRET=replace-with-long-random-secret
+BASE_URL=https://jean-ci.example.com
+
+# Optional: operator-configured Discord webhook (safe link only, no commands/mentions)
+REVIEW_APPROVAL_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+```
+
+On the Hermes Jean profile host, configure the 30-minute native approval timeout before deployment:
+
+```bash
+hermes --profile jean config set approvals.timeout 1800
+```
+
+## Verification Suites
+
+```bash
+npm test
+npm run build
+REVIEW_APPROVAL_TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/jean_approval_test npm run test:approvals:integration
+REVIEW_APPROVAL_TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/jean_approval_test npm run test:approvals:http
+```
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/mcp-and-agents.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/mcp-and-agents.html
+SECTION: Agents & Integrations
+================================================================================
+
+# MCP Server & Agents Guide
+
+`jean-ci` exposes a Streamable HTTP **Model Context Protocol (MCP `2026-07-28`)** server at `/mcp` (with `/api/mcp` alias), an official **Google Antigravity plugin**, and agent-first documentation (`llms.txt`, `llms-full.txt`, and per-page `.md` sources).
+
+> Full protocol details are also available in [`mcp-server.md`](./mcp-server.md).
+
+## Protocol & Discovery Endpoints
+
+| Surface | Endpoint | Standard / Media Type |
+| --- | --- | --- |
+| Streamable HTTP MCP | `POST /mcp` (alias `/api/mcp`) | MCP `2026-07-28` (+ `2025-11-25` compat) |
+| Protected Resource Metadata | `GET /.well-known/oauth-protected-resource/mcp` | RFC 9728 |
+| Authorization Server Metadata | `GET /.well-known/oauth-authorization-server` | RFC 8414 |
+| Dynamic Client Registration | `POST /oauth/register` | RFC 7591 + CIMD |
+| OAuth Authorize / Token / Revoke | `/oauth/authorize`, `/oauth/token`, `/oauth/revoke` | OAuth 2.1 + PKCE `S256` |
+| MCP Server Card | `GET /api/mcp/server-card` | SEP-2127 (`application/mcp-server-card+json`) |
+| AI Catalog Discovery | `GET /.well-known/ai-catalog.json` | `application/ai-catalog+json` |
+
+## Client Configuration
+
+### Automatic OAuth 2.1 (Recommended — Claude, Cursor, VS Code, ChatGPT, Antigravity)
+
+Add your `/mcp` URL with no manual tokens or custom headers. `jean-ci` automatically advertises RFC 9728/8414 discovery metadata, supports CIMD and DCR with PKCE `S256`, and reuses your existing GitHub admin OAuth login (`ADMIN_GITHUB_ID`):
+
+```json
+{
+  "mcpServers": {
+    "jean-ci": {
+      "type": "http",
+      "url": "https://jean-ci.example.com/mcp"
+    }
+  }
+}
+```
+
+### Static Bearer API Token (Headless / CI Scripts)
+
+Create a token in `/admin` (stored hashed in `jean_ci_api_tokens`) or configure `PUBLIC_API_TOKEN` / `PUBLIC_API_TOKENS`:
+
+```json
+{
+  "mcpServers": {
+    "jean-ci": {
+      "type": "http",
+      "url": "https://jean-ci.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${JEAN_CI_API_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+### Google Antigravity Plugin
+
+```bash
+agy plugin install https://github.com/telegraphic-dev/jean-ci
+```
+
+1. Enable `jean-ci` in **Customizations > Installed** (Antigravity App) or `/plugin` (Antigravity CLI).
+2. Set `JEAN_CI_URL` (e.g. `https://jean-ci.example.com`, no trailing slash).
+3. Complete the automatic OAuth 2.1 browser sign-in flow.
+
+Bundled plugin components:
+- **MCP Server (`jean-ci`)**: Streamable HTTP with 600s timeout and eagerly loaded `get_pr_reviews`, `get_review_check`, and `retrigger_pr_review`.
+- **Skills**: `/triage-pr-review`, `/local-pr-review`, `/author-pr-check`.
+- **Subagent**: `jean-ci-reviewer` (read-only PR review triage specialist).
+- **Rule**: `rules/jean-ci-pr-checks.md` (glob-triggered on `.jean-ci/pr-checks/*.md`).
+
+### MCPJam / MCP Inspector
+
+```bash
+npx -y @mcpjam/inspector@latest --url https://jean-ci.example.com/mcp
+```
+
+## Official MCP Extensions
+
+| Extension | Identifier | Usage in jean-ci |
+| --- | --- | --- |
+| **MCP Apps** | `io.modelcontextprotocol/ui` | `get_pr_reviews` and `get_review_check` attach interactive `ui://jean-ci/review-inspector.html` views (verdicts, findings, diff preview, prompt, retrigger). |
+| **MCP Tasks** | `io.modelcontextprotocol/tasks` | Long-running `retrigger_pr_review` and `run_local_review` return PostgreSQL-backed task handles (`resultType: "task"`) for `tasks/get` and `tasks/cancel`. |
+| **Skills over MCP** | `io.modelcontextprotocol/skills` | Publishes verified Agent Skills (`skill://jean-ci/triage-pr-review/SKILL.md`, `skill://jean-ci/author-pr-check/SKILL.md`) with SHA-256 manifests. |
+| **MCP Events** | `io.modelcontextprotocol/events` (SEP-3415) | Emits `pr_review.completed`, `pr_review.check_completed`, and `pr_review.approval_required` over Poll (`events/poll`) and signed HTTPS Webhook (`events/subscribe`). |
+| **MCP Server Cards** | `ext-server-card` (SEP-2127) | Exposes `/.well-known/ai-catalog.json` and `/api/mcp/server-card` with CORS and ETag/`304` caching. |
+| **MRTR Form Elicitation** | Core `2026-07-28` | Calling `override_pr_review` without `reason` returns `resultType: "input_required"` to collect explicit reason and confirmation. |
+
+## MCP Tools Reference
+
+### PR Reviews
+- `list_open_prs` — List open PRs in review-enabled repos (`repo`, `status`, `staleOnly`).
+- `list_pr_reviews` — Filter/paginate check runs (`repo`, `prNumber`, `status`, `conclusion`, `checkName`, `headSha`).
+- `get_pr_reviews` — Full PR review rollup, tracking state, latest checks, and run history (MCP App UI).
+- `get_review_check` — Deep inspection of a check run: findings summary, prompt, diff preview, override info, safe approval-wait indicator (MCP App UI).
+- `retrigger_pr_review` — Retrigger all checks or specific `checkNames` on an open PR with optional `expectedHeadSha` guard (MCP Tasks).
+- `override_pr_review` — Record a local Jean CI manual override to `PASS` on a failed completed check (MRTR Elicitation).
+- `run_local_review` — Run `Code Review` + `.jean-ci/pr-checks/*.md` against a local unified diff before pushing (MCP Tasks).
+- `list_pr_check_definitions` — Inspect global `Code Review` and `.jean-ci/pr-checks/*.md` prompts at a git ref with validation status.
+
+### CI & Platform (OpenAPI Parity)
+- `get_ci_stats` — Global health, open PRs, pending deployments, and scheduled task stats.
+- `list_repos` / `get_repo` — Tracked repositories, settings, and activity counts.
+- `list_pipelines` — Build → package → deploy pipeline runs.
+- `list_deployments` — Coolify deployments for a repository.
+- `list_events` — Recorded GitHub/Coolify webhook events.
+- `list_tasks` — Scheduled task summaries or events (outputs redacted).
+
+## Resources & Prompts
+
+- **Resources**: `jean-ci://stats`, `jean-ci://repos`, `jean-ci://prs/open`, `jean-ci://checks/{checkId}`, `jean-ci://repos/{owner}/{repo}/prs/{prNumber}/reviews`, `ui://jean-ci/review-inspector.html`, `skill://jean-ci/...`.
+- **Prompts**: `triage-pr-reviews`, `fix-review-findings`, `draft-pr-check-prompt` (with repo autocompletion).
+
+## Security Boundary
+
+Browser-session GitHub administrator controls for Hermes tool approvals (`POST /api/checks/{id}/approval`) are intentionally **not** exposed over MCP. When a check awaits approval, `get_review_check` returns `approvalStatus.waitingForApproval: true` and the `/checks/<id>` URL for a human admin.
+
+## Agent-Friendly Documentation Endpoints
+
+This documentation site is designed for direct agent ingestion:
+
+- `llms.txt`: `./llms.txt` — Structured site index for LLMs
+- `llms-full.txt`: `./llms-full.txt` — Single-fetch full documentation bundle
+- `search-index.json`: `./search-index.json` — Machine-readable headings and summaries
+- Per-page Markdown: Replace `.html` with `.md` on any doc page (advertised via `<link rel="alternate" type="text/markdown">`)
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/api-and-deployments.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/api-and-deployments.html
+SECTION: Agents & Integrations
+================================================================================
+
+# Public REST API & Deployments
+
+Use the token-protected Public REST API (`/api/public/v1/*`) for programmatic CI visibility and pre-push local diff reviews, and configure registry-driven Coolify deployments, post-deploy smoke tests, and Paperclip PR sync.
+
+## Public REST API
+
+- **OpenAPI specification**: `GET /api/public/openapi.json`
+- **Versioned prefix**: `/api/public/v1/*`
+- **Authentication**: `Authorization: Bearer <token>` (create in `/admin` or bootstrap via `PUBLIC_API_TOKEN` / `PUBLIC_API_TOKENS`)
+
+### Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/public/openapi.json` | Machine-readable OpenAPI 3 specification |
+| `GET` | `/api/public/v1/health` | Service health status |
+| `POST` | `/api/public/v1/local-review` | Run `Code Review` + git-backed `.jean-ci/pr-checks/*.md` against a local unified diff |
+| `GET` | `/api/public/v1/stats` | Global CI counters and health overview |
+| `GET` | `/api/public/v1/repos` | List tracked repositories |
+| `GET` | `/api/public/v1/repos/{owner}/{repo}` | Single repository details |
+| `GET` | `/api/public/v1/repos/{owner}/{repo}/counts` | Per-repo activity counts |
+| `GET` | `/api/public/v1/checks?page=1&limit=50&repo=owner/repo` | Paginated check runs (also under `/repos/{owner}/{repo}/checks`) |
+| `GET` | `/api/public/v1/pipelines?page=1&limit=20&repo=owner/repo` | Build → package → deploy pipelines (also per-repo) |
+| `GET` | `/api/public/v1/events?page=1&limit=50&eventType=workflow_run` | Recorded webhook events (also per-repo) |
+| `GET` | `/api/public/v1/repos/{owner}/{repo}/deployments` | Repository deployment history |
+| `GET` | `/api/public/v1/tasks?view=summary` | Scheduled task summaries or `view=events` (redacted outputs) |
+
+### Local Diff Review (`POST /api/public/v1/local-review`)
+
+Run `jean-ci` against uncommitted local changes before pushing a PR:
+
+```bash
+curl -X POST "$JEAN_CI_URL/api/public/v1/local-review" \
+  -H "Authorization: Bearer $JEAN_CI_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @- <<'JSON'
+{
+  "repo": "telegraphic-dev/jean-ci",
+  "title": "Local diff review",
+  "body": "Run jean-ci against my working tree",
+  "headSha": "327049e",
+  "diff": "diff --git a/file b/file\n...",
+  "selectedChecks": ["api-openapi-parity"]
+}
+JSON
+```
+
+Key constraints:
+- `repo` must be `owner/repo`; `headSha` or `ref` is required.
+- Custom prompts are always loaded from git (`.jean-ci/pr-checks/*.md`) at `headSha`/`ref`, never from caller-supplied prompt text.
+- `selectedChecks` filters only git-backed checks; the built-in `Code Review` always runs.
+- Oversized request bodies are rejected with HTTP `400`.
+
+## Coolify Auto-Deploy
+
+`jean-ci` is buildpack-agnostic: GitHub Actions builds and pushes images to GHCR, and `jean-ci` reacts to `registry_package` webhooks (with default-branch `workflow_run` + `sha-<commit>` fallback verification) and triggers `POST /api/v1/applications/{uuid}/start` on Coolify.
+
+### Preferred Config: `.jean-ci/deployments.yml`
+
+```yaml
+# jean-ci deployment config
+deployments:
+  - provider: coolify
+    package: ghcr.io/your-org/your-repo
+    coolify_app: your-coolify-app-uuid
+    environment: production
+```
+
+### Review-Only / No-Op Mode
+
+```yaml
+deployments:
+  - provider: noop
+    package: ghcr.io/your-org/your-repo
+    environment: review-only
+```
+
+Legacy `.jean-ci/coolify.yml` remains supported for backward compatibility. Before upgrading Coolify 4.0.0 → 4.4.7, consult [`coolify-4.4-migration-gate.md`](./coolify-4.4-migration-gate.md).
+
+## Post-Deployment Smoke Tests
+
+Add markdown test files in `.jean-ci/smoke-tests/*.md` to automatically verify deployments after Coolify reports success:
+
+```markdown
+# Post-Deployment Health Check
+
+Verify the deployed application is healthy.
+
+### Steps
+1. Fetch {{APP_URL}}/api/health with web_fetch
+2. Verify response contains "ok" or "healthy"
+3. Run `curl -s {{APP_URL}}/api/health | jq .status`
+
+### Verdict
+- VERDICT: PASS if health endpoint returns success
+- VERDICT: FAIL if endpoint is unreachable or returns error
+```
+
+Supported template variables: `{{APP_URL}}`, `{{OWNER}}`, `{{REPO}}`, `{{SHA}}`. Results appear as GitHub Checks on the deployed commit (`jean-ci / smoke-test: <name>`).
+
+## Paperclip PR Sync
+
+When `PAPERCLIP_API_URL` and `PAPERCLIP_API_KEY` are configured, merged PRs automatically mark linked Paperclip issues as `done`. Supported references in the PR title or body:
+
+- `https://paperclip.../issues/<issue-uuid>`
+- `https://paperclip.../<company>/issues/<issue-id>`
+- `Paperclip issue: <issue-uuid>` or `Paperclip issue: THE-91`
+- `<!-- paperclip-issue-id:<issue-uuid-or-id> -->`
+
+PRs closed without merging do not trigger a Paperclip status update.
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/gateway-security.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/gateway-security.html
+SECTION: Operations
+================================================================================
+
+# Gateway Security
+
+Keep the OpenClaw / Hermes gateway private, scoped to a dedicated identity, and easy to rotate.
+
+## Recommended Connection Shape
+
+```bash
+OPENCLAW_GATEWAY_URL=https://openclaw.internal.example.com
+OPENCLAW_GATEWAY_TOKEN=replace-me
+OPENCLAW_AGENT_ID=qa
+```
+
+Keep the gateway behind a private network or internal reverse proxy rather than exposing it directly to the public internet. `jean-ci` only needs HTTP access (or WebSocket RPC when enabled) to the internal endpoint plus a dedicated bearer token.
+
+## Least-Privilege Habits
+
+- **Mint a dedicated identity/token** for `jean-ci` — never reuse a personal human operator token.
+- **Store secrets in env vars or secret managers** — never commit tokens into docs, `.jean-ci/` prompts, or repo configs.
+- **Prefer private network routing** — bind the gateway internally or terminate behind an authenticated private proxy.
+- **Do not confuse app `/api/health` with gateway auth** — verify the gateway endpoint directly during setup and rotation.
+
+## Device Pairing & Auth Recovery
+
+When the gateway returns structured auth recovery codes (`AUTH_TOKEN_MISMATCH`, `AUTH_DEVICE_TOKEN_MISMATCH`, or `PAIRING_REQUIRED`), `jean-ci` surfaces actionable guidance in logs and check errors.
+
+### Recovering from `PAIRING_REQUIRED`
+
+If logs or PR checks show `PAIRING_REQUIRED`, the gateway is waiting for explicit approval of the `jean-ci` device:
+
+```bash
+# 1. List pending device requests and note requestId + deviceId
+openclaw devices list
+
+# 2. Approve the pending jean-ci device
+openclaw devices approve <requestId>
+
+# 3. Verify approval
+openclaw devices list
+```
+
+If approval alone does not resolve token drift, rotate the device credential with explicit operator scopes:
+
+```bash
+openclaw devices rotate \
+  --device <deviceId> \
+  --role operator \
+  --scope operator.read \
+  --scope operator.write \
+  --scope operator.admin
+```
+
+You can also inspect requested gateway scopes and revoke the cached stored device token directly in the `/admin` dashboard so `jean-ci` requests a fresh token on the next action.
+
+## Safe Token Rotation Workflow
+
+1. Create a new dedicated gateway token.
+2. Deploy `jean-ci` with the new `OPENCLAW_GATEWAY_TOKEN`.
+3. Verify gateway reachability and run one sample `/review` check.
+4. Revoke the previous token only after the new review succeeds.
+
+```bash
+curl -s -H "Authorization: Bearer $OPENCLAW_GATEWAY_TOKEN" "$OPENCLAW_GATEWAY_URL/health"
+```
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/troubleshooting.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/troubleshooting.html
+SECTION: Operations
+================================================================================
+
+# Troubleshooting
+
+Fast diagnosis when PR checks, custom prompts, gateway auth, approvals, MCP OAuth, or Coolify deploys behave unexpectedly.
+
+## Symptom → Cause → Fix Matrix
+
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| **No checks appear on the PR** | Missing GitHub App permissions, repo not included in installation scope, or PR reviews disabled for the repo in `/admin`. | Verify the [GitHub App Checklist](./github-app-checklist.md), check Recent Deliveries in GitHub App settings, and confirm PR reviews are enabled in `/admin`. |
+| **Only `jean-ci / Code Review` appears** | No `.jean-ci/pr-checks/*.md` files exist on the PR head commit (or they live on a different branch). | This is normal when no custom prompts exist. Commit valid `.jean-ci/pr-checks/*.md` files to the PR branch. |
+| **Custom check fails immediately with prompt error** | Missing required headings (`# Title`, `## Purpose`, `## Review Instructions`, `## Verdict Criteria`) or missing explicit `PASS`/`FAIL` rules. | Rewrite the file to match the [Prompt Handbook](./prompt-handbook.md) schema. Built-in Code Review is unaffected. |
+| **Review reports execution failed or `PAIRING_REQUIRED`** | `OPENCLAW_GATEWAY_URL` unreachable, invalid `OPENCLAW_GATEWAY_TOKEN`, or unapproved gateway device pairing. | Test `$OPENCLAW_GATEWAY_URL/health` with the bearer token, or approve/rotate the device via `openclaw devices list` and `openclaw devices approve <requestId>`. See [Gateway Security](./gateway-security.md). |
+| **`/review` comment does nothing** | `issue_comment` webhook event is not enabled on the GitHub App, or comment text does not match `/review`. | Enable `issue_comment` on the GitHub App and comment `/review`. |
+| **Check stays in progress awaiting tool approval** | Hermes requested permission for a tool call and paused the live run for human admin review. | Open the `/checks/<id>` link in the PR comment as the configured `ADMIN_GITHUB_ID` and choose **Approve once** or **Deny**. See [Tool Approvals](./tool-approvals.md). |
+| **MCP client gets `403 Forbidden` on `/mcp`** | Browser/cross-origin request sent an untrusted `Origin` header blocked by MCP Streamable HTTP DNS-rebinding rules. | Ensure `BASE_URL` matches your public origin or add trusted origins to `MCP_ALLOWED_ORIGINS`. CLI/SDK clients without an `Origin` header are always allowed. |
+| **Coolify auto-deploy never triggers** | Missing `registry_package` / `workflow_run` webhooks, package name mismatch in `.jean-ci/deployments.yml`, or missing `Packages: Read` permission. | Verify webhook events, check package URL spelling (`ghcr.io/org/repo`), and inspect `/api/public/v1/events` or `/admin/events`. |
+
+## Key Mental Model
+
+- **Default vs. additive**: `jean-ci / Code Review` is always the baseline review. Files in `.jean-ci/pr-checks/*.md` are strictly additive — they never replace the default check.
+- **Keep prompts narrow**: If a custom prompt gives noisy verdicts, narrow its scope to a single merge-blocking concern and make the `FAIL` criteria concrete.
+- **Human-only approvals**: Tool approval actions are intentionally browser-session only and never exposed over MCP or public bearer tokens.

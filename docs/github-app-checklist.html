@@ -3,88 +3,299 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>jean-ci GitHub App checklist</title>
+  <title>GitHub App Checklist — jean-ci docs</title>
+  <meta name="description" content="Required GitHub App repository permissions, webhook events, environment variables, and CLI installation checks for jean-ci." />
+  <link rel="canonical" href="https://telegraphic-dev.github.io/jean-ci/github-app-checklist.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="alternate" type="text/markdown" href="./github-app-checklist.md" title="Markdown version of GitHub App Checklist" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="LLMs documentation index" />
+  <link rel="alternate" type="text/plain" href="./llms-full.txt" title="Full jean-ci documentation for LLMs" />
+  <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="GitHub App Checklist — jean-ci docs" />
+  <meta property="og:description" content="Exact repository permissions, webhook subscriptions, and verification steps for your jean-ci GitHub App." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="./assets/style.css" />
+  <script>(function(){try{var t=localStorage.getItem('jean-ci-docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <script defer src="./assets/docs.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "GitHub App Checklist — jean-ci",
+    "description": "Required GitHub App permissions, webhook events, and verification checklist for jean-ci.",
+    "url": "https://telegraphic-dev.github.io/jean-ci/github-app-checklist.html"
+  }
+  </script>
 </head>
 <body>
-  <main class="page-shell">
-    <div class="topbar">
-      <a class="toplink" href="./index.html">← Docs home</a>
-      <div class="subnav">
-        <a class="navlink" href="./quickstart.html">Quickstart</a>
-        <a class="navlink" href="./troubleshooting.html">Troubleshooting</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="docs-sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a class="brand-link" href="./index.html">
+          <img class="brand-logo" src="./assets/logo.svg" alt="" width="26" height="26" />
+          <span>jean-ci</span>
+        </a>
+        <span class="version-tag">v0.13.0</span>
+        <nav class="header-nav" aria-label="Primary">
+          <a href="./quickstart.html" aria-current="page">Docs</a>
+          <a href="./prompt-handbook.html">Prompt Handbook</a>
+          <a href="./mcp-and-agents.html">MCP &amp; Agents</a>
+          <a href="./api-and-deployments.html">API &amp; Deploys</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="search-trigger" type="button" data-search-open aria-label="Search documentation">
+          <span class="search-trigger-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="search-trigger-text">Search docs…</span>
+          </span>
+          <kbd class="kbd-hint">⌘K</kbd>
+        </button>
+        <a class="agent-pill-link" href="./llms.txt">llms.txt</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/telegraphic-dev/jean-ci" target="_blank" rel="noopener noreferrer" aria-label="jean-ci on GitHub" title="GitHub repository">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
       </div>
     </div>
+  </header>
 
-    <section class="hero">
-      <div class="kicker">GitHub App checklist</div>
-      <h1>Permissions and events that jean-ci actually needs.</h1>
-      <p>When PR checks don’t show up, the root cause is usually missing app permissions, missing events, or installing the app on the wrong repositories. Use this page as the reality check.</p>
-    </section>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+  <div class="docs-shell">
+    <nav id="docs-sidebar" class="docs-sidebar" aria-label="Documentation">
+      <div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Getting Started</p>
+          <ul class="sidebar-list">
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./quickstart.html">Quickstart</a></li>
+            <li><a href="./github-app-checklist.html" aria-current="page">GitHub App Checklist</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">PR Reviews</p>
+          <ul class="sidebar-list">
+            <li><a href="./prompt-handbook.html">Prompt Handbook</a></li>
+            <li><a href="./tool-approvals.html">Tool Approvals</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Agents &amp; Integrations</p>
+          <ul class="sidebar-list">
+            <li><a href="./mcp-and-agents.html">MCP Server &amp; Agents</a></li>
+            <li><a href="./api-and-deployments.html">Public API &amp; Deployments</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-heading">Operations</p>
+          <ul class="sidebar-list">
+            <li><a href="./gateway-security.html">Gateway Security</a></li>
+            <li><a href="./troubleshooting.html">Troubleshooting</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="sidebar-agent-box">
+        <p class="sidebar-agent-title">For AI Agents</p>
+        <div class="sidebar-agent-links">
+          <a href="./llms.txt">llms.txt <span>→</span></a>
+          <a href="./llms-full.txt">llms-full.txt <span>→</span></a>
+          <a href="./github-app-checklist.md">github-app-checklist.md <span>→</span></a>
+        </div>
+      </div>
+    </nav>
 
-    <section class="section table-wrap">
-      <h2 class="section-title">Required repository permissions</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Permission</th><th>Level</th><th>Why jean-ci needs it</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Actions</td><td>Read</td><td>Receive successful <code>workflow_run</code> completions and verify packages after builds finish.</td></tr>
-          <tr><td>Checks</td><td>Read &amp; write</td><td>Create and update check runs for the built-in review and custom prompt checks.</td></tr>
-          <tr><td>Contents</td><td>Read</td><td>Fetch <code>.jean-ci/pr-checks/*.md</code> and <code>.jean-ci/coolify.yml</code> from the repo.</td></tr>
-          <tr><td>Pull requests</td><td>Read</td><td>Read PR title, body, state, and diff metadata.</td></tr>
-          <tr><td>Packages</td><td>Read</td><td>Verify that a build workflow published the expected GHCR <code>sha-&lt;commit&gt;</code> image.</td></tr>
-          <tr><td>Metadata</td><td>Read</td><td>Repository identity, installation scope, and basic repo details.</td></tr>
-        </tbody>
-      </table>
-    </section>
+    <main id="main-content" class="docs-main">
+      <article class="docs-article">
+        <div class="page-meta-bar">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="./index.html">Docs</a>
+            <span class="sep">/</span>
+            <span>Getting Started</span>
+            <span class="sep">/</span>
+            <span class="current">GitHub App Checklist</span>
+          </nav>
+          <div class="agent-actions">
+            <button class="action-chip" type="button" data-copy-md="./github-app-checklist.md">
+              <span class="action-label">Copy Markdown</span>
+            </button>
+            <a class="action-chip" href="./github-app-checklist.md">View .md</a>
+          </div>
+        </div>
 
-    <section class="section dual">
-      <article class="callout info">
-        <h2>Webhook events to subscribe to</h2>
+        <h1>GitHub App Checklist</h1>
+        <p class="page-lead">When PR checks fail to appear or <code>/review</code> comments go ignored, the root cause is usually missing GitHub App permissions, missing webhook subscriptions, or repository installation scope.</p>
+
+        <h2 id="permissions">Required repository permissions</h2>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Permission</th>
+                <th>Level</th>
+                <th>Why jean-ci needs it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Actions</strong></td>
+                <td><span class="badge-level">Read</span></td>
+                <td>Receive successful <code>workflow_run</code> completions and verify GHCR packages after builds finish.</td>
+              </tr>
+              <tr>
+                <td><strong>Checks</strong></td>
+                <td><span class="badge-level write">Read &amp; write</span></td>
+                <td>Create and update check runs for the built-in review, custom prompt checks, and post-deploy smoke tests.</td>
+              </tr>
+              <tr>
+                <td><strong>Contents</strong></td>
+                <td><span class="badge-level">Read</span></td>
+                <td>Fetch <code>.jean-ci/pr-checks/*.md</code>, <code>.jean-ci/smoke-tests/*.md</code>, and <code>.jean-ci/deployments.yml</code> (or legacy <code>coolify.yml</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Pull requests</strong></td>
+                <td><span class="badge-level write">Read &amp; write</span></td>
+                <td>Read PR metadata and diffs, publish PR review comments, and post Hermes approval-needed PR comments.</td>
+              </tr>
+              <tr>
+                <td><strong>Packages</strong></td>
+                <td><span class="badge-level">Read</span></td>
+                <td>Verify that a build workflow published the expected GHCR <code>sha-&lt;commit&gt;</code> container image.</td>
+              </tr>
+              <tr>
+                <td><strong>Metadata</strong></td>
+                <td><span class="badge-level">Read</span></td>
+                <td>Repository identity, installation scope, and basic repo details.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="webhook-events">Webhook events to subscribe to</h2>
+        <p>Enable all nine events under <strong>GitHub App → Permissions &amp; events → Subscribe to events</strong>:</p>
+
         <div class="code-card">
           <div class="code-toolbar">
-            <div class="code-title">Event list</div>
-            <button class="copy-button" data-copy-target="app-events">Copy</button>
+            <div class="code-meta">
+              <span class="code-title">Required webhook events</span>
+              <span class="code-lang">text</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="app-events">Copy</button>
           </div>
           <pre><code id="app-events">pull_request
 pull_request_review
+pull_request_review_comment
 issue_comment
+check_suite
 installation
 installation_repositories
 registry_package
 workflow_run</code></pre>
         </div>
-      </article>
-      <article class="callout warn">
-        <h2>Failure pattern to avoid</h2>
-        <p>If <code>issue_comment</code> is missing, <code>/review</code> comments will do nothing. If <code>registry_package</code> and <code>workflow_run</code> are missing, deployment automation will look dead even though PR reviews still work.</p>
-      </article>
-    </section>
 
-    <section class="section step">
-      <h2>Install verification</h2>
-      <p>After creating or updating the GitHub App, verify from the CLI before blaming jean-ci.</p>
-      <div class="code-card">
-        <div class="code-toolbar">
-          <div class="code-title">Verify app identity</div>
-          <button class="copy-button" data-copy-target="app-verify">Copy</button>
+        <div class="callout warn">
+          <div class="callout-title">Common subscription pitfalls</div>
+          <p>If <code>issue_comment</code> is missing, <code>/review</code> comments will do nothing. If <code>registry_package</code> and <code>workflow_run</code> are missing, Coolify deployment automation will appear inactive even while PR reviews continue working.</p>
         </div>
-        <pre><code id="app-verify">gh api /app</code></pre>
-      </div>
-      <div class="callout success">
-        <h3>What to check manually</h3>
-        <ul class="checklist">
-          <li>The app is installed on the repo you are testing.</li>
-          <li>The installation has access to the target repo, not just the org.</li>
-          <li>Permissions match the table above.</li>
-          <li>Webhook deliveries are reaching jean-ci.</li>
-        </ul>
-      </div>
-    </section>
 
-    <footer class="page-footer">If checks never appear, start with the App config before digging into prompt files.</footer>
-  </main>
+        <h2 id="env-vars">Environment variables</h2>
+        <p>The default Docker Compose setup expects the GitHub App private key inline as base64 (<code>GITHUB_APP_PRIVATE_KEY_B64</code>). The same GitHub OAuth app powers both the <code>/admin</code> dashboard and automatic MCP OAuth 2.1 login — no second callback URL is required.</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">.env (GitHub App &amp; OAuth block)</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="app-env">Copy</button>
+          </div>
+          <pre><code id="app-env"># GitHub App
+GITHUB_APP_ID=your_app_id
+GITHUB_WEBHOOK_SECRET=your_webhook_secret
+GITHUB_APP_PRIVATE_KEY_B64=base64_encoded_private_key
+
+# GitHub OAuth (Admin UI + MCP OAuth 2.1 consent)
+GITHUB_CLIENT_ID=your_oauth_client_id
+GITHUB_CLIENT_SECRET=your_oauth_client_secret
+ADMIN_GITHUB_ID=your_github_user_id
+SESSION_SECRET=replace-with-long-random-secret # at least 32 characters
+
+# Public externally visible origin
+BASE_URL=https://jean-ci.example.com
+NEXT_PUBLIC_BASE_URL=https://jean-ci.example.com</code></pre>
+        </div>
+
+        <h2 id="verify-install">Verify installation</h2>
+        <p>Confirm App identity and webhook deliveries before debugging repository prompt files:</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Verify GitHub App identity</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="app-verify">Copy</button>
+          </div>
+          <pre><code id="app-verify">gh api /app</code></pre>
+        </div>
+
+        <div class="callout success">
+          <div class="callout-title">Manual verification checklist</div>
+          <ul>
+            <li>The App is installed on the target repository (not just the organization with "selected repositories" excluding it).</li>
+            <li>Updated permissions were accepted on the organization/account installation.</li>
+            <li>Webhook deliveries in <strong>GitHub App → Advanced → Recent Deliveries</strong> reach <code>jean-ci</code> with HTTP <code>200</code>.</li>
+            <li>PR reviews are toggled enabled for the repository in <code>/admin</code>.</li>
+          </ul>
+        </div>
+
+        <nav class="page-nav" aria-label="Pagination">
+          <a class="page-nav-link prev" href="./quickstart.html">
+            <span class="page-nav-dir">← Previous</span>
+            <span class="page-nav-label">Quickstart</span>
+          </a>
+          <a class="page-nav-link next" href="./prompt-handbook.html">
+            <span class="page-nav-dir">Next →</span>
+            <span class="page-nav-label">Prompt Handbook</span>
+          </a>
+        </nav>
+
+        <footer class="page-footer">
+          <span>If checks never appear, verify the GitHub App config before editing prompt files.</span>
+          <div class="footer-links">
+            <a href="./github-app-checklist.md">View Markdown</a>
+            <a href="./llms.txt">llms.txt</a>
+            <a href="https://github.com/telegraphic-dev/jean-ci/blob/main/docs/github-app-checklist.html" target="_blank" rel="noopener noreferrer">Edit on GitHub</a>
+          </div>
+        </footer>
+      </article>
+    </main>
+
+    <aside class="docs-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul class="toc-list">
+        <li><a href="#permissions">Required permissions</a></li>
+        <li><a href="#webhook-events">Webhook events</a></li>
+        <li><a href="#env-vars">Environment variables</a></li>
+        <li><a href="#verify-install">Verify installation</a></li>
+      </ul>
+      <div class="toc-agent-block">
+        <p class="toc-title">Agent actions</p>
+        <button type="button" data-copy-md="./github-app-checklist.md"><span class="action-label">Copy page as Markdown</span></button>
+        <a href="./github-app-checklist.md">Open raw .md</a>
+        <a href="./llms-full.txt">Open full llms-full.txt</a>
+      </div>
+    </aside>
+  </div>
 </body>
 </html>
