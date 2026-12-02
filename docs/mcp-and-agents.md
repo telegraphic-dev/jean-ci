@@ -1,6 +1,6 @@
-# MCP Server & Agents Guide
+# MCP & Coding Agents
 
-`jean-ci` exposes a Streamable HTTP **Model Context Protocol (MCP `2026-07-28`)** server at `/mcp` (with `/api/mcp` alias), an official **Google Antigravity plugin**, and agent-first documentation (`llms.txt`, `llms-full.txt`, and per-page `.md` sources).
+Connect IDEs and coding agents to your `jean-ci` server over Streamable HTTP MCP (`/mcp`, alias `/api/mcp`) to inspect PR reviews, retrigger checks, run local diff reviews, and query CI pipelines or deployments.
 
 > Full protocol details are also available in [`mcp-server.md`](./mcp-server.md).
 
