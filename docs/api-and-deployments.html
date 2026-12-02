@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Public API &amp; Deployments — jean-ci docs</title>
-  <meta name="description" content="Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync." />
+  <title>Deployments &amp; Public API — jean-ci docs</title>
+  <meta name="description" content="Configure GHCR-to-Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, and the token-protected Public REST API (/api/public/v1/*) with local-review diffs." />
   <link rel="canonical" href="https://telegraphic-dev.github.io/jean-ci/api-and-deployments.html" />
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
-  <link rel="alternate" type="text/markdown" href="./api-and-deployments.md" title="Markdown version of Public API & Deployments" />
+  <link rel="alternate" type="text/markdown" href="./api-and-deployments.md" title="Markdown version of Deployments & Public API" />
   <link rel="alternate" type="text/plain" href="./llms.txt" title="LLMs documentation index" />
   <link rel="alternate" type="text/plain" href="./llms-full.txt" title="Full jean-ci documentation for LLMs" />
   <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Public API &amp; Deployments — jean-ci docs" />
-  <meta property="og:description" content="REST API /api/public/v1/*, local diff reviews, Coolify auto-deploy, smoke tests, and Paperclip sync." />
+  <meta property="og:title" content="Deployments &amp; Public API — jean-ci docs" />
+  <meta property="og:description" content="Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, REST API /api/public/v1/*, and local diff reviews." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
@@ -24,8 +24,8 @@
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "Public REST API & Deployments — jean-ci",
-    "description": "Public REST API endpoints, local-review diffs, Coolify deployments, smoke tests, and Paperclip PR sync.",
+    "headline": "Deployments & Public API — jean-ci",
+    "description": "Coolify deployments, post-deployment smoke tests, Public REST API endpoints, local-review diffs, and Paperclip PR sync.",
     "url": "https://telegraphic-dev.github.io/jean-ci/api-and-deployments.html"
   }
   </script>
@@ -45,10 +45,10 @@
         </a>
         <span class="version-tag">v0.13.0</span>
         <nav class="header-nav" aria-label="Primary">
-          <a href="./quickstart.html">Docs</a>
+          <a href="./quickstart.html">Quickstart</a>
           <a href="./prompt-handbook.html">Prompt Handbook</a>
-          <a href="./mcp-and-agents.html">MCP &amp; Agents</a>
-          <a href="./api-and-deployments.html" aria-current="page">API &amp; Deploys</a>
+          <a href="./api-and-deployments.html" aria-current="page">Deployments &amp; API</a>
+          <a href="./mcp-and-agents.html">MCP</a>
         </nav>
       </div>
       <div class="header-right">
@@ -91,10 +91,10 @@
           </ul>
         </div>
         <div class="sidebar-group">
-          <p class="sidebar-heading">Agents &amp; Integrations</p>
+          <p class="sidebar-heading">Deployments &amp; API</p>
           <ul class="sidebar-list">
-            <li><a href="./mcp-and-agents.html">MCP Server &amp; Agents</a></li>
-            <li><a href="./api-and-deployments.html" aria-current="page">Public API &amp; Deployments</a></li>
+            <li><a href="./api-and-deployments.html" aria-current="page">Deployments &amp; Public API</a></li>
+            <li><a href="./mcp-and-agents.html">MCP &amp; Coding Agents</a></li>
           </ul>
         </div>
         <div class="sidebar-group">
@@ -106,7 +106,7 @@
         </div>
       </div>
       <div class="sidebar-agent-box">
-        <p class="sidebar-agent-title">For AI Agents</p>
+        <p class="sidebar-agent-title">Plain-text docs</p>
         <div class="sidebar-agent-links">
           <a href="./llms.txt">llms.txt <span>→</span></a>
           <a href="./llms-full.txt">llms-full.txt <span>→</span></a>
@@ -121,9 +121,9 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <a href="./index.html">Docs</a>
             <span class="sep">/</span>
-            <span>Agents &amp; Integrations</span>
+            <span>Deployments &amp; API</span>
             <span class="sep">/</span>
-            <span class="current">Public API &amp; Deployments</span>
+            <span class="current">Deployments &amp; Public API</span>
           </nav>
           <div class="agent-actions">
             <button class="action-chip" type="button" data-copy-md="./api-and-deployments.md">
@@ -133,93 +133,11 @@
           </div>
         </div>
 
-        <h1>Public REST API &amp; Deployments</h1>
-        <p class="page-lead">Query operational CI data and run pre-push local diff reviews via <code>/api/public/v1/*</code>, automate GHCR-to-Coolify releases, run post-deployment smoke tests, and sync merged PRs with Paperclip.</p>
-
-        <h2 id="public-api">Public REST API</h2>
-        <p>All public endpoints live under <code>/api/public/v1/*</code> and authenticate with <code>Authorization: Bearer &lt;token&gt;</code>. Create tokens in <code>/admin</code> (stored hashed at rest; shown once) or bootstrap via <code>PUBLIC_API_TOKEN</code> / <code>PUBLIC_API_TOKENS</code>. The OpenAPI 3 document is served at <code>GET /api/public/openapi.json</code>.</p>
-
-        <div class="table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th>Endpoint</th>
-                <th>Purpose</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/openapi.json</code></td>
-                <td>OpenAPI 3 schema for the public token API.</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/health</code></td>
-                <td>Service health check.</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method post">POST</span><code>/api/public/v1/local-review</code></td>
-                <td>Run built-in <code>Code Review</code> + git-backed <code>.jean-ci/pr-checks/*.md</code> against a local unified diff.</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/stats</code></td>
-                <td>Global CI counters, open PRs, and pending deployments.</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/repos</code></td>
-                <td>List tracked repos (plus <code>/repos/{owner}/{repo}</code> and <code>/counts</code>).</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/checks</code></td>
-                <td>Paginated check runs (filter by <code>repo</code>, <code>page</code>, <code>limit</code>; also per-repo).</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/pipelines</code></td>
-                <td>Build → package → deploy pipelines (global or per-repo).</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/events</code></td>
-                <td>Recorded GitHub and Coolify webhook events (global or per-repo).</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/repos/{owner}/{repo}/deployments</code></td>
-                <td>Coolify deployment history for a repository.</td>
-              </tr>
-              <tr>
-                <td><span class="badge-method get">GET</span><code>/api/public/v1/tasks?view=summary</code></td>
-                <td>Scheduled task summaries or <code>view=events</code> (outputs redacted).</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h2 id="local-review">Pre-push local diff review</h2>
-        <p><code>POST /api/public/v1/local-review</code> loads prompts exclusively from git (<code>.jean-ci/pr-checks/*.md</code>) at the specified <code>headSha</code> or <code>ref</code> and evaluates your caller-provided unified diff. <code>selectedChecks</code> filters only custom checks; the built-in <code>Code Review</code> always runs.</p>
-
-        <div class="code-card">
-          <div class="code-toolbar">
-            <div class="code-meta">
-              <span class="code-title">Run local-review against your working tree</span>
-              <span class="code-lang">bash</span>
-            </div>
-            <button class="copy-button" type="button" data-copy-target="api-local-review">Copy</button>
-          </div>
-          <pre><code id="api-local-review">curl -X POST "$JEAN_CI_URL/api/public/v1/local-review" \
-  -H "Authorization: Bearer $JEAN_CI_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d @- &lt;&lt;'JSON'
-{
-  "repo": "telegraphic-dev/jean-ci",
-  "title": "Local diff review",
-  "body": "Run jean-ci against my working tree",
-  "headSha": "327049e",
-  "diff": "diff --git a/file b/file\n...",
-  "selectedChecks": ["api-openapi-parity"]
-}
-JSON</code></pre>
-        </div>
+        <h1>Deployments &amp; Public API</h1>
+        <p class="page-lead">Automate GHCR-to-Coolify deployments, verify live releases with post-deployment smoke tests, sync merged PRs with Paperclip, and query CI data or run pre-push local diff reviews via <code>/api/public/v1/*</code>.</p>
 
         <h2 id="coolify-deploy">Coolify auto-deploy</h2>
-        <p><code>jean-ci</code> is buildpack-agnostic: GitHub Actions builds and publishes your image to GHCR, and <code>jean-ci</code> listens for <code>registry_package</code> webhooks (plus a default-branch <code>workflow_run</code> + <code>sha-&lt;commit&gt;</code> fallback) to trigger <code>POST /api/v1/applications/{uuid}/start</code> on Coolify.</p>
+        <p><code>jean-ci</code> is buildpack-agnostic: GitHub Actions builds and publishes your container image to GHCR, and <code>jean-ci</code> listens for <code>registry_package</code> webhooks (plus a default-branch <code>workflow_run</code> + <code>sha-&lt;commit&gt;</code> fallback) to trigger <code>POST /api/v1/applications/{uuid}/start</code> on Coolify.</p>
 
         <div class="tabs-container" data-tabs>
           <div class="tabs-list" role="tablist" aria-label="Deployment config format">
@@ -313,6 +231,88 @@ Verify the deployed application is healthy.
 - VERDICT: FAIL if endpoint is unreachable or returns error</code></pre>
         </div>
 
+        <h2 id="public-api">Public REST API</h2>
+        <p>All public endpoints live under <code>/api/public/v1/*</code> and authenticate with <code>Authorization: Bearer &lt;token&gt;</code>. Create tokens in <code>/admin</code> (stored hashed at rest; shown once) or bootstrap via <code>PUBLIC_API_TOKEN</code> / <code>PUBLIC_API_TOKENS</code>. The OpenAPI 3 document is served at <code>GET /api/public/openapi.json</code>.</p>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Endpoint</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/openapi.json</code></td>
+                <td>OpenAPI 3 schema for the public token API.</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/health</code></td>
+                <td>Service health check.</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method post">POST</span><code>/api/public/v1/local-review</code></td>
+                <td>Run built-in <code>Code Review</code> + git-backed <code>.jean-ci/pr-checks/*.md</code> against a local unified diff.</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/stats</code></td>
+                <td>Global CI counters, open PRs, and pending deployments.</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/repos</code></td>
+                <td>List tracked repos (plus <code>/repos/{owner}/{repo}</code> and <code>/counts</code>).</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/checks</code></td>
+                <td>Paginated check runs (filter by <code>repo</code>, <code>page</code>, <code>limit</code>; also per-repo).</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/pipelines</code></td>
+                <td>Build → package → deploy pipelines (global or per-repo).</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/events</code></td>
+                <td>Recorded GitHub and Coolify webhook events (global or per-repo).</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/repos/{owner}/{repo}/deployments</code></td>
+                <td>Coolify deployment history for a repository.</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method get">GET</span><code>/api/public/v1/tasks?view=summary</code></td>
+                <td>Scheduled task summaries or <code>view=events</code> (outputs redacted).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="local-review">Pre-push local diff review</h2>
+        <p><code>POST /api/public/v1/local-review</code> loads prompts exclusively from git (<code>.jean-ci/pr-checks/*.md</code>) at the specified <code>headSha</code> or <code>ref</code> and evaluates your caller-provided unified diff. <code>selectedChecks</code> filters only custom checks; the built-in <code>Code Review</code> always runs.</p>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <div class="code-meta">
+              <span class="code-title">Run local-review against your working tree</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <button class="copy-button" type="button" data-copy-target="api-local-review">Copy</button>
+          </div>
+          <pre><code id="api-local-review">curl -X POST "$JEAN_CI_URL/api/public/v1/local-review" \
+  -H "Authorization: Bearer $JEAN_CI_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @- &lt;&lt;'JSON'
+{
+  "repo": "telegraphic-dev/jean-ci",
+  "title": "Local diff review",
+  "body": "Run jean-ci against my working tree",
+  "headSha": "327049e",
+  "diff": "diff --git a/file b/file\n...",
+  "selectedChecks": ["api-openapi-parity"]
+}
+JSON</code></pre>
+        </div>
+
         <h2 id="paperclip-sync">Paperclip PR sync</h2>
         <p>When <code>PAPERCLIP_API_URL</code> and <code>PAPERCLIP_API_KEY</code> are configured, merged pull requests automatically mark linked Paperclip issues as <code>done</code>. PRs closed without merging do not trigger an update.</p>
         <ul>
@@ -322,18 +322,18 @@ Verify the deployed application is healthy.
         </ul>
 
         <nav class="page-nav" aria-label="Pagination">
-          <a class="page-nav-link prev" href="./mcp-and-agents.html">
+          <a class="page-nav-link prev" href="./tool-approvals.html">
             <span class="page-nav-dir">← Previous</span>
-            <span class="page-nav-label">MCP Server &amp; Agents</span>
+            <span class="page-nav-label">Tool Approvals</span>
           </a>
-          <a class="page-nav-link next" href="./gateway-security.html">
+          <a class="page-nav-link next" href="./mcp-and-agents.html">
             <span class="page-nav-dir">Next →</span>
-            <span class="page-nav-label">Gateway Security</span>
+            <span class="page-nav-label">MCP &amp; Coding Agents</span>
           </a>
         </nav>
 
         <footer class="page-footer">
-          <span>Public API parity with MCP tools + buildpack-agnostic Coolify deployments.</span>
+          <span>Buildpack-agnostic Coolify deployments, post-deploy smoke tests, and token-scoped REST API.</span>
           <div class="footer-links">
             <a href="./api-and-deployments.md">View Markdown</a>
             <a href="./release-engineering.md">Release Engineering (.md)</a>
@@ -346,17 +346,17 @@ Verify the deployed application is healthy.
     <aside class="docs-toc" aria-label="On this page">
       <p class="toc-title">On this page</p>
       <ul class="toc-list">
-        <li><a href="#public-api">Public REST API</a></li>
-        <li><a href="#local-review">Local diff review</a></li>
         <li><a href="#coolify-deploy">Coolify auto-deploy</a></li>
         <li><a href="#smoke-tests">Smoke tests</a></li>
+        <li><a href="#public-api">Public REST API</a></li>
+        <li><a href="#local-review">Local diff review</a></li>
         <li><a href="#paperclip-sync">Paperclip PR sync</a></li>
       </ul>
       <div class="toc-agent-block">
-        <p class="toc-title">Agent actions</p>
+        <p class="toc-title">Plain-text</p>
         <button type="button" data-copy-md="./api-and-deployments.md"><span class="action-label">Copy page as Markdown</span></button>
         <a href="./api-and-deployments.md">Open raw .md</a>
-        <a href="./llms-full.txt">Open full llms-full.txt</a>
+        <a href="./llms-full.txt">Open llms-full.txt</a>
       </div>
     </aside>
   </div>

@@ -10,7 +10,7 @@
       "section": "Getting Started",
       "url": "./index.html",
       "markdownUrl": "./index.md",
-      "summary": "Official documentation for jean-ci: automated GitHub PR reviews, additive repo checks, MCP 2026-07-28 server with OAuth 2.1, Hermes tool approvals, Public REST API, and Coolify auto-deploy.",
+      "summary": "Official documentation for jean-ci: self-hosted GitHub App for automated PR reviews, additive repo-specific checks, Coolify auto-deploy from GHCR, post-deployment smoke tests, and REST/MCP APIs.",
       "keywords": [
         "jean-ci",
         "oss",
@@ -487,11 +487,130 @@
     },
     {
       "kind": "page",
-      "title": "MCP Server & Agents",
-      "section": "Agents & Integrations",
+      "title": "Deployments & Public API",
+      "section": "Deployments & API",
+      "url": "./api-and-deployments.html",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Configure GHCR-to-Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, and the token-protected Public REST API (/api/public/v1/*) with local-review diffs.",
+      "keywords": [
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "openapi",
+        "rest api",
+        "local-review",
+        "paperclip"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Deployments & Public API — Coolify auto-deploy",
+      "section": "Deployments & API",
+      "url": "./api-and-deployments.html#coolify-deploy",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Configure GHCR-to-Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, and the token-protected Public REST API (/api/public/v1/*) with local-review diffs.",
+      "keywords": [
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "openapi",
+        "rest api",
+        "local-review",
+        "paperclip",
+        "coolify auto-deploy"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Deployments & Public API — Post-deployment smoke tests",
+      "section": "Deployments & API",
+      "url": "./api-and-deployments.html#smoke-tests",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Configure GHCR-to-Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, and the token-protected Public REST API (/api/public/v1/*) with local-review diffs.",
+      "keywords": [
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "openapi",
+        "rest api",
+        "local-review",
+        "paperclip",
+        "post-deployment smoke tests"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Deployments & Public API — Public REST API",
+      "section": "Deployments & API",
+      "url": "./api-and-deployments.html#public-api",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Configure GHCR-to-Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, and the token-protected Public REST API (/api/public/v1/*) with local-review diffs.",
+      "keywords": [
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "openapi",
+        "rest api",
+        "local-review",
+        "paperclip",
+        "public rest api"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Deployments & Public API — Pre-push local diff review",
+      "section": "Deployments & API",
+      "url": "./api-and-deployments.html#local-review",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Configure GHCR-to-Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, and the token-protected Public REST API (/api/public/v1/*) with local-review diffs.",
+      "keywords": [
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "openapi",
+        "rest api",
+        "local-review",
+        "paperclip",
+        "pre-push local diff review"
+      ]
+    },
+    {
+      "kind": "section",
+      "title": "Deployments & Public API — Paperclip PR sync",
+      "section": "Deployments & API",
+      "url": "./api-and-deployments.html#paperclip-sync",
+      "markdownUrl": "./api-and-deployments.md",
+      "summary": "Configure GHCR-to-Coolify auto-deploy, post-deployment smoke tests, Paperclip PR sync, and the token-protected Public REST API (/api/public/v1/*) with local-review diffs.",
+      "keywords": [
+        "coolify",
+        "deployments.yml",
+        "coolify.yml",
+        "smoke-tests",
+        "ghcr",
+        "openapi",
+        "rest api",
+        "local-review",
+        "paperclip",
+        "paperclip pr sync"
+      ]
+    },
+    {
+      "kind": "page",
+      "title": "MCP & Coding Agents",
+      "section": "Deployments & API",
       "url": "./mcp-and-agents.html",
       "markdownUrl": "./mcp-and-agents.md",
-      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "summary": "Connect IDEs and coding agents to your jean-ci server over Streamable HTTP MCP (/mcp) with automatic OAuth 2.1, static Bearer tokens, or the Antigravity plugin.",
       "keywords": [
         "mcp",
         "2026-07-28",
@@ -511,11 +630,11 @@
     },
     {
       "kind": "section",
-      "title": "MCP Server & Agents — Protocol & discovery endpoints",
-      "section": "Agents & Integrations",
+      "title": "MCP & Coding Agents — Protocol & discovery endpoints",
+      "section": "Deployments & API",
       "url": "./mcp-and-agents.html#endpoints",
       "markdownUrl": "./mcp-and-agents.md",
-      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "summary": "Connect IDEs and coding agents to your jean-ci server over Streamable HTTP MCP (/mcp) with automatic OAuth 2.1, static Bearer tokens, or the Antigravity plugin.",
       "keywords": [
         "mcp",
         "2026-07-28",
@@ -536,11 +655,11 @@
     },
     {
       "kind": "section",
-      "title": "MCP Server & Agents — Client configuration",
-      "section": "Agents & Integrations",
+      "title": "MCP & Coding Agents — Client configuration",
+      "section": "Deployments & API",
       "url": "./mcp-and-agents.html#client-setup",
       "markdownUrl": "./mcp-and-agents.md",
-      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "summary": "Connect IDEs and coding agents to your jean-ci server over Streamable HTTP MCP (/mcp) with automatic OAuth 2.1, static Bearer tokens, or the Antigravity plugin.",
       "keywords": [
         "mcp",
         "2026-07-28",
@@ -561,11 +680,11 @@
     },
     {
       "kind": "section",
-      "title": "MCP Server & Agents — Official MCP extensions enabled",
-      "section": "Agents & Integrations",
+      "title": "MCP & Coding Agents — Official MCP extensions enabled",
+      "section": "Deployments & API",
       "url": "./mcp-and-agents.html#extensions",
       "markdownUrl": "./mcp-and-agents.md",
-      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "summary": "Connect IDEs and coding agents to your jean-ci server over Streamable HTTP MCP (/mcp) with automatic OAuth 2.1, static Bearer tokens, or the Antigravity plugin.",
       "keywords": [
         "mcp",
         "2026-07-28",
@@ -586,11 +705,11 @@
     },
     {
       "kind": "section",
-      "title": "MCP Server & Agents — Tools, resources & prompts",
-      "section": "Agents & Integrations",
+      "title": "MCP & Coding Agents — Tools, resources & prompts",
+      "section": "Deployments & API",
       "url": "./mcp-and-agents.html#tools",
       "markdownUrl": "./mcp-and-agents.md",
-      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "summary": "Connect IDEs and coding agents to your jean-ci server over Streamable HTTP MCP (/mcp) with automatic OAuth 2.1, static Bearer tokens, or the Antigravity plugin.",
       "keywords": [
         "mcp",
         "2026-07-28",
@@ -611,11 +730,11 @@
     },
     {
       "kind": "section",
-      "title": "MCP Server & Agents — Agent-friendly documentation endpoints",
-      "section": "Agents & Integrations",
+      "title": "MCP & Coding Agents — Agent-friendly documentation endpoints",
+      "section": "Deployments & API",
       "url": "./mcp-and-agents.html#agent-docs-spec",
       "markdownUrl": "./mcp-and-agents.md",
-      "summary": "Connect coding agents and IDEs to jean-ci over Streamable HTTP MCP 2026-07-28 with automatic OAuth 2.1, MCP Apps, Tasks, Skills, Events, Google Antigravity plugin, and llms.txt docs.",
+      "summary": "Connect IDEs and coding agents to your jean-ci server over Streamable HTTP MCP (/mcp) with automatic OAuth 2.1, static Bearer tokens, or the Antigravity plugin.",
       "keywords": [
         "mcp",
         "2026-07-28",
@@ -632,125 +751,6 @@
         "tools",
         "llms.txt",
         "agent-friendly documentation endpoints"
-      ]
-    },
-    {
-      "kind": "page",
-      "title": "Public API & Deployments",
-      "section": "Agents & Integrations",
-      "url": "./api-and-deployments.html",
-      "markdownUrl": "./api-and-deployments.md",
-      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
-      "keywords": [
-        "openapi",
-        "rest api",
-        "local-review",
-        "coolify",
-        "deployments.yml",
-        "coolify.yml",
-        "smoke-tests",
-        "ghcr",
-        "paperclip"
-      ]
-    },
-    {
-      "kind": "section",
-      "title": "Public API & Deployments — Public REST API",
-      "section": "Agents & Integrations",
-      "url": "./api-and-deployments.html#public-api",
-      "markdownUrl": "./api-and-deployments.md",
-      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
-      "keywords": [
-        "openapi",
-        "rest api",
-        "local-review",
-        "coolify",
-        "deployments.yml",
-        "coolify.yml",
-        "smoke-tests",
-        "ghcr",
-        "paperclip",
-        "public rest api"
-      ]
-    },
-    {
-      "kind": "section",
-      "title": "Public API & Deployments — Pre-push local diff review",
-      "section": "Agents & Integrations",
-      "url": "./api-and-deployments.html#local-review",
-      "markdownUrl": "./api-and-deployments.md",
-      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
-      "keywords": [
-        "openapi",
-        "rest api",
-        "local-review",
-        "coolify",
-        "deployments.yml",
-        "coolify.yml",
-        "smoke-tests",
-        "ghcr",
-        "paperclip",
-        "pre-push local diff review"
-      ]
-    },
-    {
-      "kind": "section",
-      "title": "Public API & Deployments — Coolify auto-deploy",
-      "section": "Agents & Integrations",
-      "url": "./api-and-deployments.html#coolify-deploy",
-      "markdownUrl": "./api-and-deployments.md",
-      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
-      "keywords": [
-        "openapi",
-        "rest api",
-        "local-review",
-        "coolify",
-        "deployments.yml",
-        "coolify.yml",
-        "smoke-tests",
-        "ghcr",
-        "paperclip",
-        "coolify auto-deploy"
-      ]
-    },
-    {
-      "kind": "section",
-      "title": "Public API & Deployments — Post-deployment smoke tests",
-      "section": "Agents & Integrations",
-      "url": "./api-and-deployments.html#smoke-tests",
-      "markdownUrl": "./api-and-deployments.md",
-      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
-      "keywords": [
-        "openapi",
-        "rest api",
-        "local-review",
-        "coolify",
-        "deployments.yml",
-        "coolify.yml",
-        "smoke-tests",
-        "ghcr",
-        "paperclip",
-        "post-deployment smoke tests"
-      ]
-    },
-    {
-      "kind": "section",
-      "title": "Public API & Deployments — Paperclip PR sync",
-      "section": "Agents & Integrations",
-      "url": "./api-and-deployments.html#paperclip-sync",
-      "markdownUrl": "./api-and-deployments.md",
-      "summary": "Token-protected Public REST API (/api/public/v1/*), pre-push local-review diffs, registry-driven Coolify auto-deploy, post-deployment smoke tests, and Paperclip PR sync.",
-      "keywords": [
-        "openapi",
-        "rest api",
-        "local-review",
-        "coolify",
-        "deployments.yml",
-        "coolify.yml",
-        "smoke-tests",
-        "ghcr",
-        "paperclip",
-        "paperclip pr sync"
       ]
     },
     {

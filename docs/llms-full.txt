@@ -14,77 +14,81 @@ SECTION: Getting Started
 
 # jean-ci Documentation
 
-> Automated pull request reviews, Model Context Protocol (`2026-07-28`) server, approval-aware Hermes checks, and GHCR-to-Coolify deployments for GitHub repositories and coding agents.
+> Self-hosted GitHub CI server for automated pull request reviews, additive repo-specific checks, GHCR-to-Coolify deployments, and post-deployment smoke tests.
 
 - **Repository**: https://github.com/telegraphic-dev/jean-ci
 - **Docs site**: https://telegraphic-dev.github.io/jean-ci/
 - **Version**: `0.13.0`
-- **Agent index**: [`llms.txt`](./llms.txt) · [`llms-full.txt`](./llms-full.txt)
+- **Plain-text / LLM index**: [`llms.txt`](./llms.txt) · [`llms-full.txt`](./llms-full.txt)
 
 ## Overview
 
-`jean-ci` is a self-hosted GitHub App and webhook orchestrator built for teams and AI coding agents:
+`jean-ci` is a self-hosted GitHub App and webhook orchestrator built around two core workflows:
 
-1. **Always-on Built-in PR Review** — Every PR in a review-enabled repository receives the baseline `jean-ci / Code Review` GitHub Check and a visible PR review comment.
-2. **Additive Custom Checks** — Commit structured markdown prompts to `.jean-ci/pr-checks/*.md` for domain-specific rules (security, migration safety, tests & docs, OpenAPI parity). Custom checks never disable or replace the built-in review.
-3. **Approval-Aware Hermes Reviews** — When a reviewer tool needs permission to inspect surrounding code or execute a command, the check stays in progress and links a GitHub admin to `/checks/<id>` for one-shot **Approve once** / **Deny**.
-4. **MCP Server (`2026-07-28`) & Antigravity Plugin** — Streamable HTTP MCP server at `/mcp` with automatic OAuth 2.1 (PKCE, DCR, CIMD), MCP Apps UI, MCP Tasks, Skills over MCP, and MCP Events (`pr_review.completed`, `pr_review.check_completed`, `pr_review.approval_required`).
-5. **Public REST API & Local Diff Reviews** — Token-protected `/api/public/v1/*` endpoints with OpenAPI spec at `/api/public/openapi.json` and pre-push local review via `POST /api/public/v1/local-review`.
-6. **Registry-Driven Coolify Deployments & Smoke Tests** — React to GHCR `registry_package` events (and `workflow_run` fallbacks) via `.jean-ci/deployments.yml` (or legacy `.jean-ci/coolify.yml`), then run post-deployment smoke tests from `.jean-ci/smoke-tests/*.md`.
+1. **Automated Pull Request Reviews** — Every PR in a review-enabled repository receives the always-on baseline `jean-ci / Code Review` GitHub Check and a visible PR review comment. Commit structured Markdown prompts to `.jean-ci/pr-checks/*.md` for additive domain-specific checks (security, migration safety, tests & docs, API parity, browser E2E checks) without replacing the built-in review.
+2. **GHCR-to-Coolify Deployments & Post-Deploy Smoke Tests** — React to GHCR container publishes (`registry_package` + default-branch `workflow_run` fallback) via `.jean-ci/deployments.yml` (or legacy `.jean-ci/coolify.yml`) to trigger buildpack-agnostic Coolify deployments, then verify live releases with `.jean-ci/smoke-tests/*.md`.
+3. **Admin Dashboard & Tool Approval Safety** — Manage enabled repositories, edit the global default review prompt, inspect webhook events in `/admin`, and handle one-shot human **Approve once** / **Deny** reviewer tool decisions at `/checks/<id>`.
+4. **Programmatic Integrations** — Query checks, pipelines, and deployments or run pre-push `local-review` diffs over the token-protected Public REST API (`/api/public/v1/*`, OpenAPI at `/api/public/openapi.json`), sync merged PRs to Paperclip, or connect IDEs and coding agents over Streamable HTTP `/mcp`.
 
-## Quick Install
+## Quick Setup
 
-### Docker Compose (Recommended)
+### 1. Start the server (Docker Compose)
 
 ```bash
 make bootstrap
 # Edit .env with your GitHub App and OpenClaw gateway credentials
 make doctor
 docker compose up -d --build
+curl -s http://localhost:3000/api/health
 ```
 
-### Google Antigravity Plugin
+### 2. Add a custom PR check (`.jean-ci/pr-checks/security.md`)
 
-```bash
-agy plugin install https://github.com/telegraphic-dev/jean-ci
+```markdown
+# Security Review
+
+## Purpose
+Catch merge-blocking security regressions in the PR diff.
+
+## Review Instructions
+Check changed code for exposed secrets, missing authz/authn checks, injection risk, and path traversal.
+Only fail for blocking issues and cite the changed file path.
+
+## Verdict Criteria
+- **FAIL** if the diff introduces a real security vulnerability or exposes a secret.
+- **PASS** if no blocking security issues are present in the diff.
 ```
 
-### Remote MCP Client (Automatic OAuth 2.1)
+### 3. Configure Coolify auto-deploy (`.jean-ci/deployments.yml`)
 
-```json
-{
-  "mcpServers": {
-    "jean-ci": {
-      "type": "http",
-      "url": "https://jean-ci.example.com/mcp"
-    }
-  }
-}
+```yaml
+deployments:
+  - provider: coolify
+    package: ghcr.io/your-org/your-repo
+    coolify_app: your-coolify-app-uuid
+    environment: production
 ```
 
 ## Architecture
 
 ```text
-GitHub Webhook / GHCR / PR Comment (/review)
-  -> jean-ci (Next.js App + PostgreSQL)
-     -> OpenClaw Gateway / Hermes Runs (PR Checks & Smoke Tests)
-     -> GitHub Checks API & PR Review Comments
-     -> Coolify API (Deployments) & Paperclip (Issue Sync)
-
-Coding Agents / IDEs (Antigravity, Claude, Cursor, VS Code)
-  <-> jean-ci /mcp (Streamable HTTP, OAuth 2.1 / Bearer Token)
+GitHub Events (PR open/sync/ready, /review, GHCR registry_package, workflow_run)
+  -> jean-ci Server (Next.js + PostgreSQL)
+     -> OpenClaw / Hermes (Built-in Code Review, .jean-ci/pr-checks/*.md, .jean-ci/smoke-tests/*.md)
+     -> Coolify API (Buildpack-agnostic container deployments)
+     -> GitHub Checks API, PR Review Comments, /admin, REST API (/api/public/v1/*), /mcp
 ```
 
 ## Documentation Map
 
-- [Quickstart](./quickstart.md) — Local Docker Compose & Node setup, defaults, first custom check, `/review` trigger.
-- [GitHub App Checklist](./github-app-checklist.md) — Required repository permissions, webhook events, and CLI verification.
-- [Prompt Handbook](./prompt-handbook.md) — Custom check schema, production principles, starter prompt library, E2E checks, and agent prompts.
-- [Tool Approvals](./tool-approvals.md) — Hermes approval-aware PR reviews, 30-minute wait window, Restart review, and security boundaries.
-- [MCP Server & Agents](./mcp-and-agents.md) — Streamable HTTP `/mcp`, OAuth 2.1, client configs, MCP extensions, tools, and Google Antigravity plugin.
-- [Public API & Deployments](./api-and-deployments.md) — `/api/public/v1/*`, `local-review`, Coolify auto-deploy, post-deploy smoke tests, and Paperclip sync.
-- [Gateway Security](./gateway-security.md) — Private proxy topology, dedicated tokens, device pairing recovery (`PAIRING_REQUIRED`), and safe rotation.
-- [Troubleshooting](./troubleshooting.md) — Symptom-to-fix matrix for checks, prompts, gateway auth, `/review`, approvals, MCP OAuth, and deploys.
+- [Quickstart](./quickstart.md) — Docker Compose & Node setup, built-in vs. additive defaults, first custom check, and `/review` triggers.
+- [GitHub App Checklist](./github-app-checklist.md) — Required repository permissions, webhook events, env vars, and CLI verification.
+- [Prompt Handbook](./prompt-handbook.md) — Required custom check schema, starter prompt library, Playwright E2E checks, and authoring examples.
+- [Deployments & Public API](./api-and-deployments.md) — Coolify auto-deploy (`.jean-ci/deployments.yml`), post-deployment smoke tests, Paperclip PR sync, REST API (`/api/public/v1/*`), and `local-review`.
+- [Tool Approvals](./tool-approvals.md) — Approval-aware Hermes PR reviews, human-only `/checks/<id>` security boundary, 30-minute wait window, and Restart review.
+- [Gateway Security](./gateway-security.md) — Private proxy topology, dedicated gateway tokens, device pairing recovery (`PAIRING_REQUIRED`), and safe rotation.
+- [MCP & Coding Agents](./mcp-and-agents.md) — Connect Claude, Cursor, VS Code, or Antigravity over Streamable HTTP `/mcp` with OAuth 2.1.
+- [Troubleshooting](./troubleshooting.md) — Symptom-to-fix matrix for checks, prompts, gateway auth, `/review`, approvals, and deploys.
 
 ================================================================================
 SOURCE: https://telegraphic-dev.github.io/jean-ci/quickstart.md
@@ -507,14 +511,131 @@ REVIEW_APPROVAL_TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/jean_approv
 ```
 
 ================================================================================
-SOURCE: https://telegraphic-dev.github.io/jean-ci/mcp-and-agents.md
-HTML:   https://telegraphic-dev.github.io/jean-ci/mcp-and-agents.html
-SECTION: Agents & Integrations
+SOURCE: https://telegraphic-dev.github.io/jean-ci/api-and-deployments.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/api-and-deployments.html
+SECTION: Deployments & API
 ================================================================================
 
-# MCP Server & Agents Guide
+# Deployments & Public API
 
-`jean-ci` exposes a Streamable HTTP **Model Context Protocol (MCP `2026-07-28`)** server at `/mcp` (with `/api/mcp` alias), an official **Google Antigravity plugin**, and agent-first documentation (`llms.txt`, `llms-full.txt`, and per-page `.md` sources).
+Automate GHCR-to-Coolify deployments, run post-deployment smoke tests, sync merged PRs with Paperclip, and query CI state or run pre-push local diff reviews via the Public REST API (`/api/public/v1/*`).
+
+## Coolify Auto-Deploy
+
+`jean-ci` is buildpack-agnostic: GitHub Actions builds and pushes container images to GHCR, and `jean-ci` reacts to `registry_package` webhooks (with default-branch `workflow_run` + `sha-<commit>` fallback verification) and triggers `POST /api/v1/applications/{uuid}/start` on Coolify.
+
+### Preferred Config: `.jean-ci/deployments.yml`
+
+```yaml
+# jean-ci deployment config
+deployments:
+  - provider: coolify
+    package: ghcr.io/your-org/your-repo
+    coolify_app: your-coolify-app-uuid
+    environment: production
+```
+
+### Review-Only / No-Op Mode
+
+```yaml
+deployments:
+  - provider: noop
+    package: ghcr.io/your-org/your-repo
+    environment: review-only
+```
+
+Legacy `.jean-ci/coolify.yml` remains supported for backward compatibility. Before upgrading Coolify 4.0.0 → 4.4.7, consult [`coolify-4.4-migration-gate.md`](./coolify-4.4-migration-gate.md).
+
+## Post-Deployment Smoke Tests
+
+Add markdown test files in `.jean-ci/smoke-tests/*.md` to automatically verify deployments after Coolify reports success:
+
+```markdown
+# Post-Deployment Health Check
+
+Verify the deployed application is healthy.
+
+### Steps
+1. Fetch {{APP_URL}}/api/health with web_fetch
+2. Verify response contains "ok" or "healthy"
+3. Run `curl -s {{APP_URL}}/api/health | jq .status`
+
+### Verdict
+- VERDICT: PASS if health endpoint returns success
+- VERDICT: FAIL if endpoint is unreachable or returns error
+```
+
+Supported template variables: `{{APP_URL}}`, `{{OWNER}}`, `{{REPO}}`, `{{SHA}}`. Results appear as GitHub Checks on the deployed commit (`jean-ci / smoke-test: <name>`).
+
+## Public REST API
+
+- **OpenAPI specification**: `GET /api/public/openapi.json`
+- **Versioned prefix**: `/api/public/v1/*`
+- **Authentication**: `Authorization: Bearer <token>` (create in `/admin` or bootstrap via `PUBLIC_API_TOKEN` / `PUBLIC_API_TOKENS`)
+
+### Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/public/openapi.json` | Machine-readable OpenAPI 3 specification |
+| `GET` | `/api/public/v1/health` | Service health status |
+| `POST` | `/api/public/v1/local-review` | Run `Code Review` + git-backed `.jean-ci/pr-checks/*.md` against a local unified diff |
+| `GET` | `/api/public/v1/stats` | Global CI counters and health overview |
+| `GET` | `/api/public/v1/repos` | List tracked repositories |
+| `GET` | `/api/public/v1/repos/{owner}/{repo}` | Single repository details |
+| `GET` | `/api/public/v1/repos/{owner}/{repo}/counts` | Per-repo activity counts |
+| `GET` | `/api/public/v1/checks?page=1&limit=50&repo=owner/repo` | Paginated check runs (also under `/repos/{owner}/{repo}/checks`) |
+| `GET` | `/api/public/v1/pipelines?page=1&limit=20&repo=owner/repo` | Build → package → deploy pipelines (also per-repo) |
+| `GET` | `/api/public/v1/events?page=1&limit=50&eventType=workflow_run` | Recorded webhook events (also per-repo) |
+| `GET` | `/api/public/v1/repos/{owner}/{repo}/deployments` | Repository deployment history |
+| `GET` | `/api/public/v1/tasks?view=summary` | Scheduled task summaries or `view=events` (redacted outputs) |
+
+### Local Diff Review (`POST /api/public/v1/local-review`)
+
+Run `jean-ci` against uncommitted local changes before pushing a PR:
+
+```bash
+curl -X POST "$JEAN_CI_URL/api/public/v1/local-review" \
+  -H "Authorization: Bearer $JEAN_CI_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @- <<'JSON'
+{
+  "repo": "telegraphic-dev/jean-ci",
+  "title": "Local diff review",
+  "body": "Run jean-ci against my working tree",
+  "headSha": "327049e",
+  "diff": "diff --git a/file b/file\n...",
+  "selectedChecks": ["api-openapi-parity"]
+}
+JSON
+```
+
+Key constraints:
+- `repo` must be `owner/repo`; `headSha` or `ref` is required.
+- Custom prompts are always loaded from git (`.jean-ci/pr-checks/*.md`) at `headSha`/`ref`, never from caller-supplied prompt text.
+- `selectedChecks` filters only git-backed checks; the built-in `Code Review` always runs.
+- Oversized request bodies are rejected with HTTP `400`.
+
+## Paperclip PR Sync
+
+When `PAPERCLIP_API_URL` and `PAPERCLIP_API_KEY` are configured, merged PRs automatically mark linked Paperclip issues as `done`. Supported references in the PR title or body:
+
+- `https://paperclip.../issues/<issue-uuid>`
+- `https://paperclip.../<company>/issues/<issue-id>`
+- `Paperclip issue: <issue-uuid>` or `Paperclip issue: THE-91`
+- `<!-- paperclip-issue-id:<issue-uuid-or-id> -->`
+
+PRs closed without merging do not trigger a Paperclip status update.
+
+================================================================================
+SOURCE: https://telegraphic-dev.github.io/jean-ci/mcp-and-agents.md
+HTML:   https://telegraphic-dev.github.io/jean-ci/mcp-and-agents.html
+SECTION: Deployments & API
+================================================================================
+
+# MCP & Coding Agents
+
+Connect IDEs and coding agents to your `jean-ci` server over Streamable HTTP MCP (`/mcp`, alias `/api/mcp`) to inspect PR reviews, retrigger checks, run local diff reviews, and query CI pipelines or deployments.
 
 > Full protocol details are also available in [`mcp-server.md`](./mcp-server.md).
 
@@ -635,123 +756,6 @@ This documentation site is designed for direct agent ingestion:
 - `llms-full.txt`: `./llms-full.txt` — Single-fetch full documentation bundle
 - `search-index.json`: `./search-index.json` — Machine-readable headings and summaries
 - Per-page Markdown: Replace `.html` with `.md` on any doc page (advertised via `<link rel="alternate" type="text/markdown">`)
-
-================================================================================
-SOURCE: https://telegraphic-dev.github.io/jean-ci/api-and-deployments.md
-HTML:   https://telegraphic-dev.github.io/jean-ci/api-and-deployments.html
-SECTION: Agents & Integrations
-================================================================================
-
-# Public REST API & Deployments
-
-Use the token-protected Public REST API (`/api/public/v1/*`) for programmatic CI visibility and pre-push local diff reviews, and configure registry-driven Coolify deployments, post-deploy smoke tests, and Paperclip PR sync.
-
-## Public REST API
-
-- **OpenAPI specification**: `GET /api/public/openapi.json`
-- **Versioned prefix**: `/api/public/v1/*`
-- **Authentication**: `Authorization: Bearer <token>` (create in `/admin` or bootstrap via `PUBLIC_API_TOKEN` / `PUBLIC_API_TOKENS`)
-
-### Endpoints
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/public/openapi.json` | Machine-readable OpenAPI 3 specification |
-| `GET` | `/api/public/v1/health` | Service health status |
-| `POST` | `/api/public/v1/local-review` | Run `Code Review` + git-backed `.jean-ci/pr-checks/*.md` against a local unified diff |
-| `GET` | `/api/public/v1/stats` | Global CI counters and health overview |
-| `GET` | `/api/public/v1/repos` | List tracked repositories |
-| `GET` | `/api/public/v1/repos/{owner}/{repo}` | Single repository details |
-| `GET` | `/api/public/v1/repos/{owner}/{repo}/counts` | Per-repo activity counts |
-| `GET` | `/api/public/v1/checks?page=1&limit=50&repo=owner/repo` | Paginated check runs (also under `/repos/{owner}/{repo}/checks`) |
-| `GET` | `/api/public/v1/pipelines?page=1&limit=20&repo=owner/repo` | Build → package → deploy pipelines (also per-repo) |
-| `GET` | `/api/public/v1/events?page=1&limit=50&eventType=workflow_run` | Recorded webhook events (also per-repo) |
-| `GET` | `/api/public/v1/repos/{owner}/{repo}/deployments` | Repository deployment history |
-| `GET` | `/api/public/v1/tasks?view=summary` | Scheduled task summaries or `view=events` (redacted outputs) |
-
-### Local Diff Review (`POST /api/public/v1/local-review`)
-
-Run `jean-ci` against uncommitted local changes before pushing a PR:
-
-```bash
-curl -X POST "$JEAN_CI_URL/api/public/v1/local-review" \
-  -H "Authorization: Bearer $JEAN_CI_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d @- <<'JSON'
-{
-  "repo": "telegraphic-dev/jean-ci",
-  "title": "Local diff review",
-  "body": "Run jean-ci against my working tree",
-  "headSha": "327049e",
-  "diff": "diff --git a/file b/file\n...",
-  "selectedChecks": ["api-openapi-parity"]
-}
-JSON
-```
-
-Key constraints:
-- `repo` must be `owner/repo`; `headSha` or `ref` is required.
-- Custom prompts are always loaded from git (`.jean-ci/pr-checks/*.md`) at `headSha`/`ref`, never from caller-supplied prompt text.
-- `selectedChecks` filters only git-backed checks; the built-in `Code Review` always runs.
-- Oversized request bodies are rejected with HTTP `400`.
-
-## Coolify Auto-Deploy
-
-`jean-ci` is buildpack-agnostic: GitHub Actions builds and pushes images to GHCR, and `jean-ci` reacts to `registry_package` webhooks (with default-branch `workflow_run` + `sha-<commit>` fallback verification) and triggers `POST /api/v1/applications/{uuid}/start` on Coolify.
-
-### Preferred Config: `.jean-ci/deployments.yml`
-
-```yaml
-# jean-ci deployment config
-deployments:
-  - provider: coolify
-    package: ghcr.io/your-org/your-repo
-    coolify_app: your-coolify-app-uuid
-    environment: production
-```
-
-### Review-Only / No-Op Mode
-
-```yaml
-deployments:
-  - provider: noop
-    package: ghcr.io/your-org/your-repo
-    environment: review-only
-```
-
-Legacy `.jean-ci/coolify.yml` remains supported for backward compatibility. Before upgrading Coolify 4.0.0 → 4.4.7, consult [`coolify-4.4-migration-gate.md`](./coolify-4.4-migration-gate.md).
-
-## Post-Deployment Smoke Tests
-
-Add markdown test files in `.jean-ci/smoke-tests/*.md` to automatically verify deployments after Coolify reports success:
-
-```markdown
-# Post-Deployment Health Check
-
-Verify the deployed application is healthy.
-
-### Steps
-1. Fetch {{APP_URL}}/api/health with web_fetch
-2. Verify response contains "ok" or "healthy"
-3. Run `curl -s {{APP_URL}}/api/health | jq .status`
-
-### Verdict
-- VERDICT: PASS if health endpoint returns success
-- VERDICT: FAIL if endpoint is unreachable or returns error
-```
-
-Supported template variables: `{{APP_URL}}`, `{{OWNER}}`, `{{REPO}}`, `{{SHA}}`. Results appear as GitHub Checks on the deployed commit (`jean-ci / smoke-test: <name>`).
-
-## Paperclip PR Sync
-
-When `PAPERCLIP_API_URL` and `PAPERCLIP_API_KEY` are configured, merged PRs automatically mark linked Paperclip issues as `done`. Supported references in the PR title or body:
-
-- `https://paperclip.../issues/<issue-uuid>`
-- `https://paperclip.../<company>/issues/<issue-id>`
-- `Paperclip issue: <issue-uuid>` or `Paperclip issue: THE-91`
-- `<!-- paperclip-issue-id:<issue-uuid-or-id> -->`
-
-PRs closed without merging do not trigger a Paperclip status update.
 
 ================================================================================
 SOURCE: https://telegraphic-dev.github.io/jean-ci/gateway-security.md
